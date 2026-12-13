@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle concentric outer ring -->
+    <path
+        android:pathData="M54,24 A30,30 0 1,1 53.9,24 Z"
+        android:strokeColor="#26FFFFFF"
+        android:strokeWidth="1.8"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Clean geometric "M" interference wave crest -->
+    <path
+        android:pathData="M34,68 L34,42 L54,58 L74,42 L74,68"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- Accent blue focal node at peak -->
+    <path
+        android:pathData="M54,35 A4.5,4.5 0 1,1 53.9,35 Z"
+        android:fillColor="#3B82F6" />
+</vector>

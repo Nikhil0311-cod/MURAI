@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Determination of Dielectric Constant</title>
+<style>
+  :root {
+    --bg: #F3F4F6;
+    --shell: #E5E7EB;
+    --card: #FFFFFF;
+    --panel: #F3F4F6;
+    --track: #E5E7EB;
+    --btn-fill: #F3F4F6;
+    --btn-fill-text: #111827;
+    --border: rgba(0, 0, 0, 0.06);
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    --accent: #2563EB;
+    --accent-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --green: #10B981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --red: #EF4444;
+    --red-soft: rgba(239, 68, 68, 0.12);
+    --text: #111827;
+    --muted: #6B7280;
+    --meter-face: #F9FAFB;
+  }
+  body.dark {
+    --bg: #0B0C0E;
+    --shell: #131418;
+    --card: #1B1D22;
+    --panel: #131418;
+    --track: #131418;
+    --btn-fill: #23262E;
+    --btn-fill-text: #ECEEF2;
+    --border: rgba(255, 255, 255, 0.07);
+    --shadow: none;
+    --accent: #3B82F6;
+    --accent-shadow: 0 2px 10px rgba(59, 130, 246, 0.30);
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --green: #34D399;
+    --green-soft: rgba(52, 211, 153, 0.16);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.16);
+    --text: #ECEEF2;
+    --muted: #9CA3AF;
+    --meter-face: #131418;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    padding: 14px;
+    gap: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .left-col {
+    flex: 1.38;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .card-label { font-size: 13px; font-weight: 700; letter-spacing: -0.2px; color: var(--text); }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+
+  /* Circuit Schematic */
+  .circuit-card { flex-shrink: 0; padding: 12px 16px; }
+  .circuit-box { background: var(--panel); border-radius: 14px; padding: 6px 8px; }
+  .circuit-svg { width: 100%; height: 88px; display: block; }
+
+  /* Dual Instrument Deck */
+  .instruments-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex-shrink: 0; }
+  .meter-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .meter-top { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .meter-name { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+  .status-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--track); color: var(--muted); }
+  .status-badge.active { background: var(--accent-soft); color: var(--accent); }
+  .status-badge.green { background: var(--green-soft); color: var(--green); }
+
+  .meter-face { width: 100%; background: var(--meter-face); border: 1px solid var(--border); border-radius: 14px; padding: 6px 10px 4px; }
+  .meter-svg { width: 100%; height: 72px; display: block; }
+  .needle-anim { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+  .meter-digital {
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+  }
+
+  /* Interactive Capacitor Cell Canvas */
+  .cell-card { flex: 1; min-height: 0; justify-content: space-between; }
+  .cell-wrap {
+    flex: 1;
+    min-height: 110px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px;
+  }
+  canvas.cell-canvas { width: 100%; height: 100%; display: block; cursor: ns-resize; touch-action: none; }
+
+  .sep-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-shrink: 0; }
+  .sep-read {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    min-width: 72px;
+    text-align: center;
+  }
+  input[type=range] { flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer; }
+  .step-group { display: flex; gap: 6px; }
+  .btn-step {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: none;
+    background: var(--btn-fill);
+    color: var(--btn-fill-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-step:active { transform: scale(0.94); }
+
+  /* Right Column */
+  .right-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 305px; }
+
+  .mode-switch { position: relative; display: flex; gap: 4px; background: var(--track); border-radius: 999px; padding: 4px; flex-shrink: 0; border: 1px solid var(--border); }
+  .seg-pill {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .mode-switch .seg-pill { height: 36px; }
+  .mode-btn { position: relative; z-index: 1; flex: 1; height: 36px; border: none; border-radius: 999px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: color 0.2s; }
+  .mode-btn.active { color: var(--text); }
+
+  .ctrl-card { gap: 10px; flex-shrink: 0; padding: 12px 14px; }
+  .ctrl-row { display: flex; flex-direction: column; gap: 5px; }
+  .ctrl-label-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ctrl-val { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  select {
+    width: 100%;
+    height: 38px;
+    background: var(--btn-fill);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex-shrink: 0; }
+  .tele-cell { background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 9px 12px; }
+  .tele-k { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .tele-v { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .action-row { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-primary {
+    flex: 1.8;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--accent-shadow);
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-sec {
+    flex: 1;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--btn-fill);
+    color: var(--btn-fill-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sec:active { transform: scale(0.97); }
+  .btn-danger {
+    flex: 0.8;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .analytics-card { flex: 1; min-height: 0; gap: 8px; padding: 12px 14px; }
+  .subtabs { position: relative; display: flex; gap: 4px; background: var(--track); padding: 4px; border-radius: 999px; flex-shrink: 0; }
+  .subtabs .seg-pill { height: 30px; }
+  .subtab { position: relative; z-index: 1; flex: 1; height: 30px; border-radius: 999px; border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: color 0.2s; }
+  .subtab.active { color: var(--text); }
+  .panel-body { flex: 1; min-height: 0; display: none; flex-direction: column; }
+  .panel-body.active { display: flex; }
+
+  .graph-wrap { flex: 1; min-height: 0; background: var(--panel); border-radius: 14px; padding: 8px; }
+  canvas.graph-canvas { width: 100%; height: 100%; display: block; }
+  .table-wrap { flex: 1; overflow-y: auto; border-radius: 14px; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: center; }
+  th { position: sticky; top: 0; background: var(--track); color: var(--muted); padding: 7px 6px; font-weight: 700; }
+  td { padding: 6px; border-top: 1px solid var(--border); color: var(--text); }
+  .del-btn { background: var(--red-soft); border: none; color: var(--red); border-radius: 999px; font-weight: 700; cursor: pointer; padding: 2px 7px; font-size: 11px; }
+
+  .viva-box { flex: 1; overflow-y: auto; background: var(--panel); border-radius: 14px; padding: 12px; font-size: 12.5px; line-height: 1.5; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
+  .viva-box strong { color: var(--text); }
+  .formula-code { font-family: ui-monospace, SFMono-Regular, monospace; background: var(--accent-soft); color: var(--accent); padding: 8px 10px; border-radius: 10px; font-weight: 700; font-size: 12px; }
+  @media (max-width: 820px), (orientation: portrait) {
+    html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+    body { flex-direction: column; padding: 10px; gap: 10px; }
+    .left-col, .right-col { flex: none; width: 100%; min-width: 0; }
+    .top-row { flex-direction: column; height: auto; min-height: 0; }
+    .cell-card { min-height: 260px; }
+    .analytics-card { min-height: 310px; }
+    .cell-controls { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- LEFT WORKSTATION -->
+  <div class="left-col">
+    <div class="card circuit-card">
+      <div class="card-head">
+        <span class="card-label" id="circuitTitle">AC Bridge · Dielectric Capacitance Cell</span>
+        <span class="pill" id="circuitBadge">εᵣ = C_d / C₀</span>
+      </div>
+      <div class="circuit-box">
+        <svg id="schematicSvg" class="circuit-svg" viewBox="0 0 560 88"></svg>
+      </div>
+    </div>
+
+    <div class="instruments-row">
+      <div class="meter-card">
+        <div class="meter-top">
+          <span class="meter-name">LCR Capacitance (pF)</span>
+          <span class="status-badge active" id="lcrBadge">1 kHz AC</span>
+        </div>
+        <div class="meter-face">
+          <svg class="meter-svg" viewBox="-62 -14 124 72">
+            <path d="M -52 42 A 52 52 0 0 1 52 42 L 0 42 Z" fill="rgba(59,130,246,0.07)"/>
+            <path d="M -52 42 A 52 52 0 0 1 52 42" fill="none" stroke="rgba(142,142,147,0.35)" stroke-width="5" stroke-linecap="round"/>
+            <line x1="-52" y1="42" x2="-46" y2="47" stroke="#3B82F6" stroke-width="2"/>
+            <line x1="-26" y1="42" x2="-22" y2="49" stroke="#8E8E93" stroke-width="1.5"/>
+            <line x1="0" y1="42" x2="0" y2="50" stroke="#8E8E93" stroke-width="2"/>
+            <line x1="26" y1="42" x2="22" y2="49" stroke="#8E8E93" stroke-width="1.5"/>
+            <line x1="52" y1="42" x2="46" y2="47" stroke="#34D399" stroke-width="2"/>
+            <text x="-48" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">0</text>
+            <text x="0" y="57" fill="#8E8E93" font-size="7" text-anchor="middle">300</text>
+            <text x="46" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">600 pF</text>
+            <g id="capNeedleGroup" class="needle-anim" transform="rotate(-10, 0, 42)">
+              <line x1="0" y1="42" x2="0" y2="-6" stroke="#3B82F6" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="0" cy="42" r="5" fill="#3B82F6"/>
+              <circle cx="0" cy="42" r="2.2" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        <div class="meter-digital" id="lcrReadout">243.5 pF</div>
+      </div>
+
+      <div class="meter-card">
+        <div class="meter-top">
+          <span class="meter-name">Permittivity Ratio (εᵣ)</span>
+          <span class="status-badge green" id="erBadge">Dielectric</span>
+        </div>
+        <div class="meter-face">
+          <svg class="meter-svg" viewBox="-62 -14 124 72">
+            <path d="M -52 42 A 52 52 0 0 1 52 42 L 0 42 Z" fill="rgba(16,185,129,0.07)"/>
+            <path d="M -52 42 A 52 52 0 0 1 52 42" fill="none" stroke="rgba(142,142,147,0.35)" stroke-width="5" stroke-linecap="round"/>
+            <line x1="-52" y1="42" x2="-46" y2="47" stroke="#10B981" stroke-width="2"/>
+            <line x1="0" y1="42" x2="0" y2="50" stroke="#8E8E93" stroke-width="2"/>
+            <line x1="52" y1="42" x2="46" y2="47" stroke="#3B82F6" stroke-width="2"/>
+            <text x="-48" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">1.0</text>
+            <text x="0" y="57" fill="#8E8E93" font-size="7" text-anchor="middle">4.0</text>
+            <text x="48" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">8.0</text>
+            <g id="erNeedleGroup" class="needle-anim" transform="rotate(15, 0, 42)">
+              <line x1="0" y1="42" x2="0" y2="-6" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="0" cy="42" r="5" fill="#10B981"/>
+              <circle cx="0" cy="42" r="2.2" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        <div class="meter-digital" id="erReadout">εᵣ = 5.50</div>
+      </div>
+    </div>
+
+    <div class="card cell-card">
+      <div class="card-head">
+        <span class="card-label">Parallel-Plate Capacitor Cell (Drag Plates Vertically)</span>
+        <span class="pill green" id="cellStatePill">Dielectric Inserted</span>
+      </div>
+      <div class="cell-wrap">
+        <canvas id="cellCanvas" class="cell-canvas"></canvas>
+      </div>
+      <div class="sep-controls">
+        <span class="sep-read" id="dText">2.0 mm</span>
+        <input type="range" id="thickSlider" min="1.0" max="5.0" step="0.1" value="2.0">
+        <div class="step-group">
+          <button class="btn-step" onclick="nudgeD(-0.5)">−0.5</button>
+          <button class="btn-step" onclick="nudgeD(-0.1)">−0.1</button>
+          <button class="btn-step" onclick="nudgeD(0.1)">+0.1</button>
+          <button class="btn-step" onclick="nudgeD(0.5)">+0.5</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT CONTROLS & ANALYTICS -->
+  <div class="right-col">
+    <div class="mode-switch">
+      <div class="seg-pill" id="modePill"></div>
+      <button class="mode-btn" id="btnAir" onclick="setCellMode(false)">1. Air Reference (C₀)</button>
+      <button class="mode-btn active" id="btnDielectric" onclick="setCellMode(true)">2. Dielectric Cell (C_d)</button>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="ctrl-row">
+        <div class="ctrl-label-row"><span>Dielectric Sample Material</span></div>
+        <select id="materialSelect">
+          <option value="5.5" data-color="#3B82F6" data-name="Glass">Glass Plate (εᵣ = 5.50)</option>
+          <option value="4.6" data-color="#F59E0B" data-name="Bakelite">Bakelite Sheet (εᵣ = 4.60)</option>
+          <option value="2.1" data-color="#9CA3AF" data-name="Teflon">Teflon Sheet (εᵣ = 2.10)</option>
+          <option value="6.8" data-color="#8B5CF6" data-name="Mica">Mica Sheet (εᵣ = 6.80)</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label-row"><span>Plate Area (A)</span><span class="ctrl-val" id="areaVal">100 cm²</span></div>
+        <input type="range" id="areaSlider" min="50" max="200" step="10" value="100">
+      </div>
+    </div>
+
+    <div class="telemetry-grid">
+      <div class="tele-cell">
+        <div class="tele-k">Air Capacitance (C₀)</div>
+        <div class="tele-v" id="cAirVal">44.3 pF</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Sample Cap. (C_d)</div>
+        <div class="tele-v" id="cDieVal">243.5 pF</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Dielectric Const. (εᵣ)</div>
+        <div class="tele-v" id="erVal">5.50</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Field E (at 10 V)</div>
+        <div class="tele-v" id="fieldVal">5.0 kV/m</div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-primary" onclick="recordObservation()">Record Reading</button>
+      <button class="btn-sec" onclick="toggleMode()">Swap Air / Slab</button>
+      <button class="btn-danger" onclick="clearTable()">Reset</button>
+    </div>
+
+    <div class="card analytics-card">
+      <div class="subtabs">
+        <div class="seg-pill" id="subtabPill"></div>
+        <button class="subtab active" onclick="switchSubTab('graph', this)">C vs 1/d Curve</button>
+        <button class="subtab" onclick="switchSubTab('table', this)">Table (<span id="obsCount">0</span>)</button>
+        <button class="subtab" onclick="switchSubTab('viva', this)">Notes</button>
+      </div>
+
+      <div id="panel-graph" class="panel-body active">
+        <div class="graph-wrap">
+          <canvas id="graphCanvas" class="graph-canvas"></canvas>
+        </div>
+      </div>
+
+      <div id="panel-table" class="panel-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Sample</th><th>d (mm)</th><th>C₀ (pF)</th><th>C_d (pF)</th><th>εᵣ</th><th></th></tr>
+            </thead>
+            <tbody id="obsTableBody">
+              <tr><td colspan="6" style="color:var(--muted); padding:16px;">Tap Record Reading to log measurements.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-viva" class="panel-body">
+        <div class="viva-box">
+          <div class="formula-code">C₀ = ε₀·A / d &nbsp;·&nbsp; C_d = εᵣ·C₀ &nbsp;·&nbsp; εᵣ = C_d / C₀</div>
+          <div><strong>1. Air Reference:</strong> Measure <em>C₀</em> with air between the parallel plates at separation <em>d</em> and area <em>A</em>.</div>
+          <div><strong>2. Dielectric Insertion:</strong> Insert the dielectric slab completely filling the gap; aligned molecular dipoles oppose the external field, raising capacitance by factor <em>εᵣ</em>.</div>
+          <div><strong>Viva Tip:</strong> Capacitance varies inversely with plate separation (<em>C ∝ 1/d</em>) and linearly with plate area (<em>C ∝ A</em>).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const isDark = new URLSearchParams(window.location.search).get('theme') === 'dark';
+    if (isDark) document.body.classList.add('dark');
+
+    const eps0 = 8.854e-12;
+    let insertDielectric = true, observations = [];
+
+    const matSelect = document.getElementById('materialSelect');
+    const thickSlider = document.getElementById('thickSlider');
+    const areaSlider = document.getElementById('areaSlider');
+
+    function tc() {
+      return isDark
+        ? { accent: '#3B82F6', accentFill: 'rgba(59,130,246,0.20)', green: '#34D399', greenFill: 'rgba(52,211,153,0.18)', text: '#ECEEF2', muted: '#9CA3AF', wire: '#4B5563', grid: 'rgba(255,255,255,0.07)', nodeBg: '#23262E', stand: '#2C2F38' }
+        : { accent: '#2563EB', accentFill: 'rgba(37,99,235,0.14)', green: '#10B981', greenFill: 'rgba(16,185,129,0.14)', text: '#111827', muted: '#6B7280', wire: '#D1D5DB', grid: 'rgba(0,0,0,0.07)', nodeBg: '#FFFFFF', stand: '#D1D5DB' };
+    }
+
+    function getPhys() {
+      const opt = matSelect.options[matSelect.selectedIndex];
+      const er = parseFloat(opt.value), slabColor = opt.getAttribute('data-color'), name = opt.getAttribute('data-name');
+      const dMm = parseFloat(thickSlider.value), areaCm2 = parseFloat(areaSlider.value);
+      const cAirPf = (eps0 * (areaCm2 * 1e-4) / (dMm * 1e-3)) * 1e12;
+      const cDiePf = cAirPf * er;
+      const eFieldKvM = 10.0 / (dMm * 1e-3) / 1000.0;
+      return { er, slabColor, name, dMm, areaCm2, cAirPf, cDiePf, eFieldKvM };
+    }
+
+    function movePill(pillId, btnEl) {
+      const pill = document.getElementById(pillId);
+      if (!pill || !btnEl) return;
+      pill.style.width = btnEl.offsetWidth + 'px';
+      pill.style.transform = `translateX(${btnEl.offsetLeft}px)`;
+    }
+
+    function switchSubTab(name, btn) {
+      document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-body').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      movePill('subtabPill', btn);
+      document.getElementById('panel-' + name).classList.add('active');
+      if (name === 'graph') setTimeout(drawGraph, 30);
+    }
+
+    function setCellMode(isDie) {
+      insertDielectric = isDie;
+      const bAir = document.getElementById('btnAir');
+      const bDie = document.getElementById('btnDielectric');
+      bAir.classList.toggle('active', !isDie);
+      bDie.classList.toggle('active', isDie);
+      movePill('modePill', isDie ? bDie : bAir);
+      document.getElementById('cellStatePill').innerText = isDie ? 'Dielectric Inserted' : 'Air Reference';
+      document.getElementById('cellStatePill').className = isDie ? 'pill green' : 'pill';
+      renderSchematic();
+      updateAll();
+    }
+
+    function toggleMode() { setCellMode(!insertDielectric); }
+
+    function nudgeD(delta) {
+      const next = Math.max(1.0, Math.min(5.0, parseFloat(thickSlider.value) + delta));
+      thickSlider.value = next.toFixed(1);
+      updateAll();
+    }
+
+    function renderSchematic() {
+      const svg = document.getElementById('schematicSvg');
+      const c = tc();
+      const activeCol = insertDielectric ? c.green : c.accent;
+      const activeFill = insertDielectric ? c.greenFill : c.accentFill;
+
+      svg.innerHTML = `
+        <path d="M 64 44 L 64 18 L 210 18" fill="none" stroke="${c.muted}" stroke-width="2"/>
+        <circle cx="64" cy="44" r="14" fill="${c.accentFill}" stroke="${c.accent}" stroke-width="1.8"/>
+        <text x="64" y="48" fill="${c.accent}" font-size="9" text-anchor="middle" font-weight="700">1kHz</text>
+        <path d="M 64 58 L 64 74 L 210 74" fill="none" stroke="${c.muted}" stroke-width="2"/>
+
+        <!-- Bridge Detector -->
+        <rect x="210" y="34" width="66" height="22" rx="8" fill="${c.nodeBg}" stroke="${c.accent}" stroke-width="1.6"/>
+        <text x="243" y="48" fill="${c.text}" font-size="9" text-anchor="middle" font-weight="700">LCR Bridge</text>
+        <line x1="243" y1="18" x2="243" y2="34" stroke="${c.muted}" stroke-width="1.8"/>
+        <line x1="243" y1="56" x2="243" y2="74" stroke="${c.muted}" stroke-width="1.8"/>
+
+        <!-- Parallel-Plate Cell Branch -->
+        <path d="M 276 45 L 404 45" fill="none" stroke="${activeCol}" stroke-width="2"/>
+        <rect x="404" y="20" width="90" height="50" rx="10" fill="${activeFill}" stroke="${activeCol}" stroke-width="1.8"/>
+        <line x1="430" y1="36" x2="468" y2="36" stroke="${activeCol}" stroke-width="4" stroke-linecap="round"/>
+        <line x1="430" y1="54" x2="468" y2="54" stroke="${activeCol}" stroke-width="4" stroke-linecap="round"/>
+        <text x="449" y="65" fill="${activeCol}" font-size="8.5" text-anchor="middle" font-weight="700">${insertDielectric ? 'Sample C_d' : 'Air C₀'}</text>
+      `;
+    }
+
+    function updateAll() {
+      const v = getPhys();
+      document.getElementById('dText').innerText = v.dMm.toFixed(1) + ' mm';
+      document.getElementById('areaVal').innerText = v.areaCm2.toFixed(0) + ' cm²';
+      document.getElementById('cAirVal').innerText = v.cAirPf.toFixed(1) + ' pF';
+      document.getElementById('cDieVal').innerText = v.cDiePf.toFixed(1) + ' pF';
+      document.getElementById('erVal').innerText = v.er.toFixed(2);
+      document.getElementById('fieldVal').innerText = v.eFieldKvM.toFixed(1) + ' kV/m';
+
+      const activeC = insertDielectric ? v.cDiePf : v.cAirPf;
+      const capAngle = Math.max(-50, Math.min(50, -50 + (activeC / 600.0) * 100.0));
+      document.getElementById('capNeedleGroup').setAttribute('transform', `rotate(${capAngle.toFixed(2)}, 0, 42)`);
+      document.getElementById('lcrReadout').innerText = `${activeC.toFixed(1)} pF`;
+
+      const activeEr = insertDielectric ? v.er : 1.0;
+      const erAngle = Math.max(-50, Math.min(50, -50 + ((activeEr - 1.0) / 7.0) * 100.0));
+      document.getElementById('erNeedleGroup').setAttribute('transform', `rotate(${erAngle.toFixed(2)}, 0, 42)`);
+      document.getElementById('erReadout').innerText = `εᵣ = ${activeEr.toFixed(2)}`;
+      document.getElementById('erBadge').innerText = insertDielectric ? v.name : 'Air (1.00)';
+
+      drawCell();
+      drawGraph();
+    }
+
+    function recordObservation() {
+      const v = getPhys();
+      observations.unshift({ name: v.name, dMm: v.dMm, c0: v.cAirPf, cd: v.cDiePf, er: v.er });
+      if (observations.length > 10) observations.pop();
+      document.getElementById('obsCount').innerText = observations.length;
+      renderTable();
+      drawGraph();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('obsTableBody');
+      if (observations.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted); padding:16px;">Tap Record Reading to log measurements.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = observations.map((r, idx) => `
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.dMm.toFixed(1)}</td>
+          <td>${r.c0.toFixed(1)}</td>
+          <td>${r.cd.toFixed(1)}</td>
+          <td style="color:var(--green); font-weight:700;">${r.er.toFixed(2)}</td>
+          <td><button class="del-btn" onclick="deleteRow(${idx})">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRow(idx) { observations.splice(idx, 1); document.getElementById('obsCount').innerText = observations.length; renderTable(); drawGraph(); }
+    function clearTable() { observations = []; document.getElementById('obsCount').innerText = '0'; renderTable(); drawGraph(); }
+
+    /* Interactive Drag-to-Separate Parallel-Plate Cell */
+    const cellCanvas = document.getElementById('cellCanvas'), cCtx = cellCanvas.getContext('2d');
+    function initCellDrag() {
+      let dragging = false;
+      function updateFromPtr(e) {
+        const rect = cellCanvas.getBoundingClientRect();
+        const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        const distFromMid = Math.abs(cy - rect.height * 0.5);
+        const norm = Math.max(0, Math.min(1, (distFromMid - 24) / (rect.height * 0.32)));
+        const dMm = 1.0 + norm * 4.0;
+        thickSlider.value = dMm.toFixed(1);
+        updateAll();
+      }
+      cellCanvas.addEventListener('mousedown', (e) => { dragging = true; updateFromPtr(e); });
+      window.addEventListener('mousemove', (e) => { if (dragging) updateFromPtr(e); });
+      window.addEventListener('mouseup', () => dragging = false);
+      cellCanvas.addEventListener('touchstart', (e) => { dragging = true; updateFromPtr(e); e.preventDefault(); }, { passive: false });
+      cellCanvas.addEventListener('touchmove', (e) => { if (dragging) updateFromPtr(e); e.preventDefault(); }, { passive: false });
+      cellCanvas.addEventListener('touchend', () => dragging = false);
+    }
+
+    function drawCell() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = cellCanvas.clientWidth, h = cellCanvas.clientHeight;
+      if (!w || !h) return;
+      cellCanvas.width = Math.floor(w * dpr); cellCanvas.height = Math.floor(h * dpr);
+      cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cCtx.clearRect(0, 0, w, h);
+
+      const c = tc(), v = getPhys();
+      const plateW = w * (0.40 + ((v.areaCm2 - 50) / 150) * 0.36);
+      const plateX = (w - plateW) / 2;
+      const gapPx = 42 + ((v.dMm - 1.0) / 4.0) * (h * 0.44);
+      const midY = h * 0.5;
+      const topY = midY - gapPx / 2 - 12;
+      const botY = midY + gapPx / 2;
+
+      // Electric field lines
+      cCtx.strokeStyle = c.accent; cCtx.globalAlpha = 0.35; cCtx.lineWidth = 1.6;
+      for (let i = 1; i <= 7; i++) {
+        const lx = plateX + (plateW / 8) * i;
+        cCtx.beginPath(); cCtx.moveTo(lx, topY + 12); cCtx.lineTo(lx, botY); cCtx.stroke();
+        cCtx.beginPath(); cCtx.moveTo(lx - 4, botY - 7); cCtx.lineTo(lx, botY - 1); cCtx.lineTo(lx + 4, botY - 7); cCtx.stroke();
+      }
+      cCtx.globalAlpha = 1;
+
+      if (insertDielectric) {
+        cCtx.fillStyle = v.slabColor + '33'; cCtx.strokeStyle = v.slabColor; cCtx.lineWidth = 2;
+        cCtx.beginPath(); cCtx.roundRect(plateX + 8, topY + 12, plateW - 16, gapPx, 4); cCtx.fill(); cCtx.stroke();
+
+        const cols = Math.max(4, Math.floor(plateW / 46));
+        cCtx.font = '700 12px -apple-system, sans-serif'; cCtx.textAlign = 'center';
+        for (let i = 0; i < cols; i++) {
+          const dx = plateX + 26 + (i * (plateW - 52)) / Math.max(1, cols - 1);
+          cCtx.fillStyle = c.accent; cCtx.fillText('−', dx, topY + 26);
+          cCtx.fillStyle = '#EF4444'; cCtx.fillText('+', dx, botY - 5);
+        }
+      }
+
+      // Solid metal plates
+      const grad = cCtx.createLinearGradient(plateX, topY, plateX + plateW, topY);
+      grad.addColorStop(0, '#60A5FA'); grad.addColorStop(0.5, c.accent); grad.addColorStop(1, '#60A5FA');
+      cCtx.fillStyle = grad;
+      cCtx.beginPath(); cCtx.roundRect(plateX, topY, plateW, 12, 4); cCtx.fill();
+      cCtx.beginPath(); cCtx.roundRect(plateX, botY, plateW, 12, 4); cCtx.fill();
+
+      // Base stand
+      cCtx.fillStyle = c.stand;
+      cCtx.beginPath(); cCtx.roundRect(plateX - 16, botY + 12, plateW + 32, 9, 4); cCtx.fill();
+
+      cCtx.fillStyle = c.muted; cCtx.font = '600 11px -apple-system, sans-serif'; cCtx.textAlign = 'right';
+      cCtx.fillText(`d = ${v.dMm.toFixed(1)} mm`, plateX - 10, midY + 4);
+    }
+
+    /* Capacitance vs 1/d Graph */
+    const graphCanvas = document.getElementById('graphCanvas'), gCtx = graphCanvas.getContext('2d');
+    function drawGraph() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = graphCanvas.clientWidth, h = graphCanvas.clientHeight;
+      if (!w || !h) return;
+      graphCanvas.width = Math.floor(w * dpr); graphCanvas.height = Math.floor(h * dpr);
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gCtx.clearRect(0, 0, w, h);
+
+      const c = tc(), v = getPhys();
+      const padL = 46, padR = 16, padT = 14, padB = 28;
+      const pw = Math.max(60, w - padL - padR), ph = Math.max(60, h - padT - padB);
+
+      gCtx.strokeStyle = c.grid; gCtx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) { const py = padT + ph - (i / 4) * ph; gCtx.beginPath(); gCtx.moveTo(padL, py); gCtx.lineTo(padL + pw, py); gCtx.stroke(); }
+
+      gCtx.strokeStyle = c.wire; gCtx.lineWidth = 1.5;
+      gCtx.beginPath(); gCtx.moveTo(padL, padT); gCtx.lineTo(padL, padT + ph); gCtx.lineTo(padL + pw, padT + ph); gCtx.stroke();
+
+      gCtx.fillStyle = c.muted; gCtx.font = '10px -apple-system, sans-serif'; gCtx.textAlign = 'center';
+      gCtx.fillText('Inverse Separation 1/d (mm⁻¹)', padL + pw / 2, padT + ph + 18);
+
+      const maxInvD = 1.0, minInvD = 0.2;
+      const maxC = 650;
+      const mapX = (invD) => padL + ((invD - minInvD) / (maxInvD - minInvD)) * pw;
+      const mapY = (cap) => padT + ph - Math.min(1, cap / maxC) * ph;
+
+      // Theoretical C_d vs 1/d line + fill
+      const cAtMin = (eps0 * (v.areaCm2 * 1e-4) / (5.0 * 1e-3)) * 1e12 * (insertDielectric ? v.er : 1.0);
+      const cAtMax = (eps0 * (v.areaCm2 * 1e-4) / (1.0 * 1e-3)) * 1e12 * (insertDielectric ? v.er : 1.0);
+
+      gCtx.fillStyle = c.accentFill;
+      gCtx.beginPath();
+      gCtx.moveTo(mapX(minInvD), padT + ph);
+      gCtx.lineTo(mapX(minInvD), mapY(cAtMin));
+      gCtx.lineTo(mapX(maxInvD), mapY(cAtMax));
+      gCtx.lineTo(mapX(maxInvD), padT + ph);
+      gCtx.closePath();
+      gCtx.fill();
+
+      gCtx.strokeStyle = c.accent; gCtx.lineWidth = 2.4;
+      gCtx.beginPath(); gCtx.moveTo(mapX(minInvD), mapY(cAtMin)); gCtx.lineTo(mapX(maxInvD), mapY(cAtMax)); gCtx.stroke();
+
+      observations.forEach(pt => {
+        const px = mapX(1.0 / pt.dMm), py = mapY(insertDielectric ? pt.cd : pt.c0);
+        gCtx.fillStyle = c.green;
+        gCtx.beginPath(); gCtx.arc(px, py, 4.5, 0, Math.PI * 2); gCtx.fill();
+        gCtx.strokeStyle = '#FFFFFF'; gCtx.lineWidth = 1.6; gCtx.stroke();
+      });
+
+      const activeX = mapX(1.0 / v.dMm), activeY = mapY(insertDielectric ? v.cDiePf : v.cAirPf);
+      gCtx.fillStyle = c.accent;
+      gCtx.beginPath(); gCtx.arc(activeX, activeY, 6, 0, Math.PI * 2); gCtx.fill();
+      gCtx.strokeStyle = '#FFFFFF'; gCtx.lineWidth = 2; gCtx.stroke();
+    }
+
+    matSelect.addEventListener('change', updateAll);
+    thickSlider.addEventListener('input', updateAll);
+    areaSlider.addEventListener('input', updateAll);
+    function syncAllPills() {
+      movePill('modePill', document.querySelector('.mode-btn.active'));
+      movePill('subtabPill', document.querySelector('.subtab.active'));
+    }
+
+    window.addEventListener('load', () => { initCellDrag(); renderSchematic(); updateAll(); syncAllPills(); });
+    window.addEventListener('resize', () => { drawCell(); drawGraph(); syncAllPills(); });
+  </script>
+</body>
+</html>

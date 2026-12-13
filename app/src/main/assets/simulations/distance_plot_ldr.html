@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Resistance–Distance Plot of LDR</title>
+<style>
+  :root {
+    --bg: #F3F4F6;
+    --outer-shell: #E5E7EB;
+    --card: #FFFFFF;
+    --panel: #F8FAFC;
+    --track: #E5E7EB;
+    --text: #111827;
+    --muted: #6B7280;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --btn-fill: #F3F4F6;
+    --btn-fill-hover: #E5E7EB;
+    --green: #16A34A;
+    --green-soft: rgba(22, 163, 74, 0.12);
+    --amber: #D97706;
+    --amber-soft: rgba(217, 119, 6, 0.14);
+    --red: #DC2626;
+    --red-soft: rgba(220, 38, 38, 0.12);
+    --border: rgba(17, 24, 39, 0.08);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  html[data-theme="dark"] {
+    --bg: #0B0C0E;
+    --outer-shell: #131418;
+    --card: #1B1D22;
+    --panel: #15171C;
+    --track: #23262E;
+    --text: #ECEEF2;
+    --muted: #9CA3AF;
+    --accent: #3B82F6;
+    --accent-hover: #2563EB;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --btn-fill: #23262E;
+    --btn-fill-hover: #2D313B;
+    --green: #34D399;
+    --green-soft: rgba(52, 211, 153, 0.16);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.16);
+    --border: rgba(255, 255, 255, 0.07);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+  }
+  body { display: flex; padding: 10px 14px 12px; gap: 12px; }
+
+  .shell {
+    background: var(--outer-shell);
+    border-radius: 26px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+  .card-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .card-title { font-size: 13px; font-weight: 700; letter-spacing: -0.2px; }
+  .pill {
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    white-space: nowrap;
+  }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+
+  /* Left Workstation */
+  .left-col { flex: 1.52; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .top-row { display: flex; gap: 10px; height: 40%; min-height: 188px; }
+  .schematic-shell { flex: 1.25; min-width: 0; }
+  .meters-col { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .meter-shell { flex: 1; }
+  .meter-card { padding: 10px 14px; justify-content: center; }
+  .meter-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .meter-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .meter-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+  .meter-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .meter-track { width: 100%; height: 9px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.16s ease-out, background 0.2s; }
+
+  .bench-shell { flex: 1; min-height: 0; }
+  .bench-card { padding: 12px 14px; }
+  .canvas-box {
+    flex: 1; min-height: 0;
+    background: var(--panel);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  canvas.bench-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: ew-resize; }
+  .bench-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-shrink: 0;
+  }
+  .bench-hint { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .stepper-row { display: flex; gap: 5px; }
+  .step-btn {
+    border: none; border-radius: 999px;
+    background: var(--btn-fill); color: var(--text);
+    font-size: 11.5px; font-weight: 700;
+    padding: 6px 11px; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .step-btn:hover { background: var(--btn-fill-hover); }
+  .step-btn:active { transform: scale(0.95); }
+
+  /* Right Controls & Analytics */
+  .right-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 315px; }
+
+  .mode-switch {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    background: var(--track);
+    border-radius: 999px;
+    padding: 4px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .seg-pill {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .mode-switch .seg-pill { height: 36px; }
+  .mode-btn {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    height: 36px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .mode-btn.active { color: var(--text); }
+
+  .ctrl-shell { flex-shrink: 0; }
+  .ctrl-card { gap: 10px; padding: 12px 14px; }
+  .ctrl-row { display: flex; flex-direction: column; gap: 5px; }
+  .ctrl-label-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ctrl-val { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  select {
+    width: 100%; height: 38px;
+    background: var(--btn-fill); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 0 12px; font-size: 13px; font-weight: 600;
+    outline: none; cursor: pointer;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex-shrink: 0; }
+  .tele-cell {
+    background: var(--card); border-radius: 15px; padding: 9px 12px;
+    border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  .tele-k { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .tele-v { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  .action-row { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-primary, .btn-sec, .btn-danger {
+    height: 40px; border: none; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .btn-primary:active, .btn-sec:active, .btn-danger:active { transform: scale(0.97); }
+  .btn-primary {
+    flex: 1.35; background: var(--accent); color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.30);
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-sec { flex: 1; background: var(--btn-fill); color: var(--text); border: 1px solid var(--border); }
+  .btn-sec:hover { background: var(--btn-fill-hover); }
+  .btn-danger { padding: 0 14px; background: var(--red-soft); color: var(--red); }
+
+  .analytics-shell { flex: 1; min-height: 0; }
+  .analytics-card { gap: 8px; padding: 12px 14px; }
+  .subtabs {
+    position: relative; display: flex; gap: 4px;
+    background: var(--track); padding: 4px; border-radius: 999px; flex-shrink: 0;
+  }
+  .subtabs .seg-pill { height: 30px; }
+  .subtab {
+    position: relative; z-index: 1; flex: 1; height: 30px;
+    border-radius: 999px; border: none; background: transparent;
+    color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: color 0.2s;
+  }
+  .subtab.active { color: var(--text); }
+  .panel-body { flex: 1; min-height: 0; display: none; flex-direction: column; }
+  .panel-body.active { display: flex; }
+
+  .graph-wrap { flex: 1; min-height: 0; background: var(--panel); border-radius: 14px; padding: 8px; border: 1px solid var(--border); }
+  canvas.graph-canvas { width: 100%; height: 100%; display: block; }
+  .table-wrap { flex: 1; overflow-y: auto; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: center; }
+  th { position: sticky; top: 0; background: var(--track); color: var(--muted); padding: 7px 6px; font-weight: 700; }
+  td { padding: 6px; border-top: 1px solid var(--border); color: var(--text); }
+  .del-btn { background: var(--red-soft); border: none; color: var(--red); border-radius: 999px; font-weight: 700; cursor: pointer; padding: 2px 8px; font-size: 11px; }
+
+  .viva-box {
+    flex: 1; overflow-y: auto; background: var(--panel); border-radius: 14px;
+    border: 1px solid var(--border); padding: 12px;
+    font-size: 12.5px; line-height: 1.5; color: var(--muted);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .viva-box strong { color: var(--text); }
+  .formula-code {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    background: var(--accent-soft); color: var(--accent);
+    padding: 8px 10px; border-radius: 10px; font-weight: 700; font-size: 12px;
+  }
+  @media (max-width: 820px), (orientation: portrait) {
+    html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+    body { flex-direction: column; padding: 10px; gap: 10px; }
+    .left-col, .right-col { flex: none; width: 100%; min-width: 0; }
+    .top-row { flex-direction: column; height: auto; min-height: 0; }
+    .bench-shell { min-height: 260px; }
+    .analytics-shell { min-height: 310px; }
+    .bench-controls { flex-direction: column; align-items: stretch; }
+    .stepper-row { justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- LEFT WORKSTATION -->
+  <div class="left-col">
+    <div class="top-row">
+      <!-- Live LDR Ohmmeter Circuit Schematic -->
+      <div class="shell schematic-shell">
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-title">LDR Photoconductive Circuit</span>
+            <span class="pill" id="circuitPill">CdS Sensor</span>
+          </div>
+          <svg id="schematicSvg" viewBox="0 0 360 165" style="width:100%; flex:1; min-height:0;"></svg>
+        </div>
+      </div>
+
+      <!-- Dual Precision Meters -->
+      <div class="meters-col">
+        <div class="shell meter-shell">
+          <div class="card meter-card">
+            <div class="meter-top">
+              <span class="meter-label">Digital Ohmmeter (R)</span>
+              <span class="meter-val" id="meterRVal" style="color: var(--accent);">6.63 kΩ</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="meterRBar" style="background: var(--accent);"></div></div>
+            <div class="meter-sub" id="meterRSub">log₁₀(R) = 0.82 · Power exponent α = 1.79</div>
+          </div>
+        </div>
+
+        <div class="shell meter-shell">
+          <div class="card meter-card">
+            <div class="meter-top">
+              <span class="meter-label">Relative Illuminance (1/d²)</span>
+              <span class="meter-val" id="meterEVal" style="color: var(--green);">6.25 × 10⁻⁴</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="meterEBar" style="background: var(--green);"></div></div>
+            <div class="meter-sub" id="meterESub">Inverse-square intensity at d = 40 cm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Optical Bench -->
+    <div class="shell bench-shell">
+      <div class="card bench-card">
+        <div class="card-hdr">
+          <span class="card-title">Interactive Optical Bench &amp; Sliding LDR Carriage</span>
+          <span class="pill green" id="benchPill">d = 40 cm</span>
+        </div>
+        <div class="canvas-box">
+          <canvas id="benchCanvas" class="bench-canvas"></canvas>
+        </div>
+        <div class="bench-controls">
+          <span class="bench-hint">Drag horizontally along the rail to slide the LDR carriage (15–100 cm)</span>
+          <div class="stepper-row">
+            <button class="step-btn" onclick="nudgeD(-10)">−10 cm</button>
+            <button class="step-btn" onclick="nudgeD(-5)">−5 cm</button>
+            <button class="step-btn" onclick="nudgeD(5)">+5 cm</button>
+            <button class="step-btn" onclick="nudgeD(10)">+10 cm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT CONTROLS & ANALYTICS -->
+  <div class="right-col">
+    <div class="mode-switch">
+      <div class="seg-pill" id="modePill"></div>
+      <button class="mode-btn active" id="btnLinear" onclick="setScaleMode(false)">1. Linear (R vs d)</button>
+      <button class="mode-btn" id="btnLog" onclick="setScaleMode(true)">2. Log-Log (log R vs log d)</button>
+    </div>
+
+    <div class="shell ctrl-shell">
+      <div class="card ctrl-card">
+        <div class="ctrl-row">
+          <div class="ctrl-label-row"><span>Light Source Intensity</span></div>
+          <select id="lampSelect">
+            <option value="0.009" data-name="Standard 100 W">Standard 100 W Tungsten Lamp (k = 0.009)</option>
+            <option value="0.013" data-name="Dimmed 60 W">Dimmed 60 W Lamp (k = 0.013)</option>
+            <option value="0.006" data-name="Bright 150 W">Bright 150 W Halogen Lamp (k = 0.006)</option>
+          </select>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label-row"><span>LDR Distance from Lamp (d)</span><span class="ctrl-val" id="dVal">40 cm</span></div>
+          <input type="range" id="dSlider" min="15" max="100" step="1" value="40">
+        </div>
+      </div>
+    </div>
+
+    <div class="telemetry-grid">
+      <div class="tele-cell">
+        <div class="tele-k">Distance (d)</div>
+        <div class="tele-v" id="teleD">40 cm</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Illuminance (1/d²)</div>
+        <div class="tele-v" id="teleE">6.25 × 10⁻⁴</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Resistance (R)</div>
+        <div class="tele-v" id="teleR">6.63 kΩ</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Power Exponent (α)</div>
+        <div class="tele-v" id="teleAlpha">1.79</div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-primary" onclick="recordObservation()">Record Point</button>
+      <button class="btn-sec" onclick="nudgeD(10)">Step +10 cm</button>
+      <button class="btn-danger" onclick="clearTable()">Reset</button>
+    </div>
+
+    <div class="shell analytics-shell">
+      <div class="card analytics-card">
+        <div class="subtabs">
+          <div class="seg-pill" id="subtabPill"></div>
+          <button class="subtab active" onclick="switchSubTab('graph', this)">Resistance Plot</button>
+          <button class="subtab" onclick="switchSubTab('table', this)">Table (<span id="obsCount">0</span>)</button>
+          <button class="subtab" onclick="switchSubTab('viva', this)">Notes</button>
+        </div>
+
+        <div id="panel-graph" class="panel-body active">
+          <div class="graph-wrap">
+            <canvas id="graphCanvas" class="graph-canvas"></canvas>
+          </div>
+        </div>
+
+        <div id="panel-table" class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>d (cm)</th><th>R (kΩ)</th><th>log₁₀(d)</th><th>log₁₀(R)</th><th></th></tr>
+              </thead>
+              <tbody id="obsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-viva" class="panel-body">
+          <div class="viva-box">
+            <div class="formula-code">R = k · d^α   ⇒   log₁₀(R) = α · log₁₀(d) + log₁₀(k)</div>
+            <div><strong>1. Photoconductive Effect:</strong> Cadmium sulfide (CdS) decreases in resistance as incident photon flux increases, generating more charge carriers in the conduction band.</div>
+            <div><strong>2. Inverse-Square Law:</strong> Illuminance <em>E ∝ 1/d²</em>. Consequently, LDR resistance grows non-linearly with distance <em>d</em>.</div>
+            <div><strong>3. Log-Log Linearity:</strong> Switch to <em>Log-Log</em> mode to verify that the slope of log₁₀(R) vs log₁₀(d) yields the characteristic power exponent <em>α ≈ 1.79</em>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+    function tc() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        dark,
+        text: dark ? '#ECEEF2' : '#111827',
+        muted: dark ? '#9CA3AF' : '#6B7280',
+        accent: dark ? '#3B82F6' : '#2563EB',
+        green: dark ? '#34D399' : '#16A34A',
+        amber: dark ? '#FBBF24' : '#D97706',
+        panel: dark ? '#15171C' : '#F8FAFC',
+        track: dark ? '#23262E' : '#E5E7EB',
+        grid: dark ? 'rgba(255,255,255,0.06)' : 'rgba(17,24,39,0.07)',
+        wire: dark ? '#64748B' : '#475569',
+        rail: dark ? '#23262E' : '#CBD5E1'
+      };
+    }
+
+    const alphaTrue = 1.79;
+    let logMode = false;
+    let observations = [];
+
+    const lampSelect = document.getElementById('lampSelect');
+    const dSlider = document.getElementById('dSlider');
+    const benchCanvas = document.getElementById('benchCanvas');
+    const bCtx = benchCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const gCtx = graphCanvas.getContext('2d');
+
+    function movePill(pillId, btnEl) {
+      const pill = document.getElementById(pillId);
+      if (!pill || !btnEl) return;
+      pill.style.width = btnEl.offsetWidth + 'px';
+      pill.style.transform = `translateX(${btnEl.offsetLeft}px)`;
+    }
+
+    function getPhysics() {
+      const kConst = parseFloat(lampSelect.value);
+      const d = parseFloat(dSlider.value);
+      const R = kConst * Math.pow(d, alphaTrue);
+      const E = 1.0 / (d * d);
+      return { kConst, d, R, E, logD: Math.log10(d), logR: Math.log10(R) };
+    }
+
+    function setScaleMode(isLog) {
+      logMode = isLog;
+      const b1 = document.getElementById('btnLinear');
+      const b2 = document.getElementById('btnLog');
+      b1.classList.toggle('active', !isLog);
+      b2.classList.toggle('active', isLog);
+      movePill('modePill', isLog ? b2 : b1);
+      drawGraph();
+    }
+
+    function nudgeD(delta) {
+      const next = Math.max(15, Math.min(100, parseFloat(dSlider.value) + delta));
+      dSlider.value = next.toFixed(0);
+      updateAll();
+    }
+
+    function switchSubTab(name, btn) {
+      document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-body').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      movePill('subtabPill', btn);
+      document.getElementById('panel-' + name).classList.add('active');
+      if (name === 'graph') setTimeout(drawGraph, 30);
+    }
+
+    function renderSchematic() {
+      const svg = document.getElementById('schematicSvg');
+      const c = tc();
+      const p = getPhysics();
+
+      svg.innerHTML = `
+        <rect x="44" y="34" width="272" height="96" rx="14" fill="none" stroke="${c.wire}" stroke-width="2.4"/>
+        <!-- Lamp Symbol -->
+        <circle cx="44" cy="82" r="20" fill="${c.panel}" stroke="${c.amber}" stroke-width="2"/>
+        <circle cx="44" cy="82" r="9" fill="${c.amber}55"/>
+        <text x="44" y="86" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c.amber}">LAMP</text>
+
+        <!-- Light Arrows -->
+        <line x1="74" y1="74" x2="112" y2="74" stroke="${c.amber}" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <line x1="74" y1="88" x2="112" y2="88" stroke="${c.amber}" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+        <!-- LDR Symbol -->
+        <circle cx="152" cy="82" r="22" fill="${c.panel}" stroke="${c.green}" stroke-width="2"/>
+        <polyline points="138,82 143,75 149,89 155,75 161,89 166,82" fill="none" stroke="${c.green}" stroke-width="2"/>
+        <text x="152" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="${c.muted}">CdS LDR</text>
+
+        <!-- Digital Ohmmeter -->
+        <rect x="242" y="58" width="96" height="48" rx="12" fill="${c.panel}" stroke="${c.accent}" stroke-width="2"/>
+        <text x="290" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="${c.muted}">OHMMETER</text>
+        <text x="290" y="95" text-anchor="middle" font-size="12" font-weight="800" fill="${c.accent}">${p.R.toFixed(2)} kΩ</text>
+      `;
+    }
+
+    function drawBench() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = benchCanvas.clientWidth;
+      const h = benchCanvas.clientHeight;
+      if (w === 0 || h === 0) return;
+      benchCanvas.width = w * dpr;
+      benchCanvas.height = h * dpr;
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c = tc();
+      const p = getPhysics();
+      bCtx.clearRect(0, 0, w, h);
+
+      const padX = 56;
+      const railY = h * 0.62;
+      const bulbX = padX;
+      const maxRailW = Math.max(120, w - padX * 2);
+      const ldrX = bulbX + (p.d / 100) * maxRailW;
+
+      // Optical Rail Base
+      bCtx.fillStyle = c.rail;
+      bCtx.strokeStyle = c.wire;
+      bCtx.lineWidth = 1.4;
+      bCtx.beginPath();
+      bCtx.roundRect(bulbX - 20, railY + 22, maxRailW + 40, 16, 6);
+      bCtx.fill();
+      bCtx.stroke();
+
+      // Ruler ticks
+      bCtx.fillStyle = c.muted;
+      bCtx.font = '600 10.5px -apple-system, sans-serif';
+      bCtx.textAlign = 'center';
+      for (let cm = 0; cm <= 100; cm += 10) {
+        const tx = bulbX + (cm / 100) * maxRailW;
+        bCtx.strokeStyle = c.wire;
+        bCtx.lineWidth = 1.2;
+        bCtx.beginPath();
+        bCtx.moveTo(tx, railY + 22);
+        bCtx.lineTo(tx, railY + (cm % 20 === 0 ? 33 : 28));
+        bCtx.stroke();
+        if (cm % 20 === 0) bCtx.fillText(cm + ' cm', tx, railY + 48);
+      }
+
+      // Light cone from lamp to LDR
+      const intensity = Math.min(0.55, 250 / (p.d * p.d));
+      const grad = bCtx.createLinearGradient(bulbX + 14, railY - 18, ldrX, railY - 18);
+      grad.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
+      grad.addColorStop(1, `rgba(251, 191, 36, ${intensity.toFixed(3)})`);
+      bCtx.fillStyle = grad;
+      bCtx.beginPath();
+      bCtx.moveTo(bulbX + 14, railY - 26);
+      bCtx.lineTo(ldrX - 12, railY - 48);
+      bCtx.lineTo(ldrX - 12, railY + 12);
+      bCtx.lineTo(bulbX + 14, railY - 8);
+      bCtx.closePath();
+      bCtx.fill();
+
+      // Lamp Housing
+      bCtx.fillStyle = c.wire;
+      bCtx.fillRect(bulbX - 5, railY - 4, 10, 26);
+      bCtx.fillStyle = c.rail;
+      bCtx.strokeStyle = c.accent;
+      bCtx.lineWidth = 1.8;
+      bCtx.beginPath();
+      bCtx.roundRect(bulbX - 22, railY - 34, 36, 32, 8);
+      bCtx.fill();
+      bCtx.stroke();
+      bCtx.fillStyle = '#FBBF24';
+      bCtx.beginPath();
+      bCtx.arc(bulbX + 14, railY - 18, 9, -Math.PI / 2, Math.PI / 2);
+      bCtx.fill();
+
+      // LDR Carriage
+      bCtx.fillStyle = c.wire;
+      bCtx.fillRect(ldrX - 7, railY + 8, 14, 14);
+      bCtx.fillStyle = c.panel;
+      bCtx.strokeStyle = c.green;
+      bCtx.lineWidth = 2;
+      bCtx.beginPath();
+      bCtx.roundRect(ldrX - 14, railY - 44, 28, 52, 8);
+      bCtx.fill();
+      bCtx.stroke();
+
+      // CdS serpentine track
+      bCtx.strokeStyle = c.green;
+      bCtx.lineWidth = 2;
+      bCtx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const zy = railY - 34 + i * 7;
+        if (i === 0) bCtx.moveTo(ldrX - 7, zy);
+        bCtx.lineTo(i % 2 === 0 ? ldrX + 7 : ldrX - 7, zy + 3.5);
+      }
+      bCtx.stroke();
+
+      // Live Resistance Floating Pill
+      bCtx.fillStyle = c.panel;
+      bCtx.strokeStyle = c.accent;
+      bCtx.lineWidth = 1.6;
+      bCtx.beginPath();
+      bCtx.roundRect(ldrX - 44, railY - 78, 88, 26, 13);
+      bCtx.fill();
+      bCtx.stroke();
+      bCtx.fillStyle = c.text;
+      bCtx.font = '800 12px -apple-system, sans-serif';
+      bCtx.textAlign = 'center';
+      bCtx.fillText(`${p.R.toFixed(2)} kΩ`, ldrX, railY - 61);
+    }
+
+    function updateAll() {
+      const p = getPhysics();
+      document.getElementById('benchPill').innerText = `d = ${p.d.toFixed(0)} cm`;
+      document.getElementById('dVal').innerText = `${p.d.toFixed(0)} cm`;
+
+      document.getElementById('meterRVal').innerText = `${p.R.toFixed(2)} kΩ`;
+      document.getElementById('meterRBar').style.width = `${Math.min(100, (p.R / 45) * 100).toFixed(1)}%`;
+      document.getElementById('meterRSub').innerText = `log₁₀(R) = ${p.logR.toFixed(2)} · Power exponent α = 1.79`;
+
+      document.getElementById('meterEVal').innerText = `${(p.E * 1e4).toFixed(2)} × 10⁻⁴`;
+      document.getElementById('meterEBar').style.width = `${Math.min(100, ((p.E * 1e4) / 44.4) * 100).toFixed(1)}%`;
+      document.getElementById('meterESub').innerText = `Inverse-square intensity at d = ${p.d.toFixed(0)} cm`;
+
+      document.getElementById('teleD').innerText = `${p.d.toFixed(0)} cm`;
+      document.getElementById('teleE').innerText = `${(p.E * 1e4).toFixed(2)} × 10⁻⁴`;
+      document.getElementById('teleR').innerText = `${p.R.toFixed(2)} kΩ`;
+
+      renderSchematic();
+      drawBench();
+      drawGraph();
+    }
+
+    function recordObservation() {
+      const p = getPhysics();
+      observations = observations.filter(o => o.d !== p.d);
+      observations.push({ d: p.d, R: p.R, logD: p.logD, logR: p.logR });
+      observations.sort((a, b) => a.d - b.d);
+      renderTable();
+      drawGraph();
+    }
+
+    function deleteObservation(idx) {
+      observations.splice(idx, 1);
+      renderTable();
+      drawGraph();
+    }
+
+    function clearTable() {
+      observations = [];
+      renderTable();
+      drawGraph();
+    }
+
+    function renderTable() {
+      document.getElementById('obsCount').innerText = observations.length;
+      const tbody = document.getElementById('obsTableBody');
+      tbody.innerHTML = observations.map((o, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${o.d.toFixed(0)}</td>
+          <td>${o.R.toFixed(2)}</td>
+          <td>${o.logD.toFixed(2)}</td>
+          <td>${o.logR.toFixed(2)}</td>
+          <td><button class="del-btn" onclick="deleteObservation(${i})">×</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function drawGraph() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = graphCanvas.clientWidth;
+      const h = graphCanvas.clientHeight;
+      if (w === 0 || h === 0) return;
+      graphCanvas.width = w * dpr;
+      graphCanvas.height = h * dpr;
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c = tc();
+      const p = getPhysics();
+      gCtx.clearRect(0, 0, w, h);
+
+      const pad = { l: 44, r: 16, t: 16, b: 30 };
+      const gw = w - pad.l - pad.r;
+      const gh = h - pad.t - pad.b;
+
+      const minX = logMode ? Math.log10(15) : 10;
+      const maxX = logMode ? Math.log10(100) : 105;
+      const rMin = p.kConst * Math.pow(15, alphaTrue);
+      const rMax = p.kConst * Math.pow(100, alphaTrue);
+      const minY = logMode ? Math.log10(rMin) - 0.1 : 0;
+      const maxY = logMode ? Math.log10(rMax) + 0.1 : Math.ceil(rMax * 1.08);
+
+      const toX = d => pad.l + (((logMode ? Math.log10(d) : d) - minX) / (maxX - minX)) * gw;
+      const toY = r => pad.t + gh - (((logMode ? Math.log10(r) : r) - minY) / (maxY - minY)) * gh;
+
+      gCtx.strokeStyle = c.grid;
+      gCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const yVal = minY + (i / 4) * (maxY - minY);
+        const y = pad.t + gh - (i / 4) * gh;
+        gCtx.beginPath(); gCtx.moveTo(pad.l, y); gCtx.lineTo(w - pad.r, y); gCtx.stroke();
+        gCtx.fillStyle = c.muted;
+        gCtx.font = '600 10px -apple-system, sans-serif';
+        gCtx.textAlign = 'right';
+        gCtx.fillText(yVal.toFixed(logMode ? 1 : 0), pad.l - 6, y + 3);
+      }
+
+      gCtx.fillStyle = c.muted;
+      gCtx.font = '700 10.5px -apple-system, sans-serif';
+      gCtx.textAlign = 'center';
+      gCtx.fillText(logMode ? 'log₁₀(d)' : 'Distance d (cm)', pad.l + gw / 2, h - 8);
+      gCtx.save();
+      gCtx.translate(12, pad.t + gh / 2);
+      gCtx.rotate(-Math.PI / 2);
+      gCtx.fillText(logMode ? 'log₁₀(R)' : 'Resistance R (kΩ)', 0, 0);
+      gCtx.restore();
+
+      // Theoretical curve
+      gCtx.strokeStyle = c.accent;
+      gCtx.lineWidth = 2.2;
+      gCtx.beginPath();
+      for (let d = 15; d <= 100; d += 2) {
+        const r = p.kConst * Math.pow(d, alphaTrue);
+        if (d === 15) gCtx.moveTo(toX(d), toY(r));
+        else gCtx.lineTo(toX(d), toY(r));
+      }
+      gCtx.stroke();
+
+      // Live current marker
+      gCtx.fillStyle = c.green;
+      gCtx.beginPath();
+      gCtx.arc(toX(p.d), toY(p.R), 4.5, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Recorded observation markers
+      observations.forEach(o => {
+        gCtx.fillStyle = c.accent;
+        gCtx.beginPath();
+        gCtx.arc(toX(o.d), toY(o.R), 5.2, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.strokeStyle = '#FFFFFF';
+        gCtx.lineWidth = 1.8;
+        gCtx.stroke();
+      });
+    }
+
+    function initBenchDrag() {
+      let dragging = false;
+      const updateFromPtr = (e) => {
+        const rect = benchCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const frac = Math.max(0.15, Math.min(1, (clientX - rect.left) / rect.width));
+        dSlider.value = Math.round(frac * 100);
+        updateAll();
+      };
+      benchCanvas.addEventListener('mousedown', (e) => { dragging = true; updateFromPtr(e); });
+      window.addEventListener('mousemove', (e) => { if (dragging) updateFromPtr(e); });
+      window.addEventListener('mouseup', () => dragging = false);
+      benchCanvas.addEventListener('touchstart', (e) => { dragging = true; updateFromPtr(e); }, { passive: true });
+      benchCanvas.addEventListener('touchmove', (e) => { if (dragging) updateFromPtr(e); }, { passive: true });
+      benchCanvas.addEventListener('touchend', () => dragging = false);
+    }
+
+    function syncAllPills() {
+      movePill('modePill', document.querySelector('.mode-btn.active'));
+      movePill('subtabPill', document.querySelector('.subtab.active'));
+    }
+
+    lampSelect.addEventListener('change', updateAll);
+    dSlider.addEventListener('input', updateAll);
+
+    window.addEventListener('load', () => {
+      initBenchDrag();
+      renderSchematic();
+      updateAll();
+      syncAllPills();
+    });
+    window.addEventListener('resize', () => {
+      drawBench();
+      drawGraph();
+      syncAllPills();
+    });
+  </script>
+</body>
+</html>

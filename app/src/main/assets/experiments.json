@@ -1,0 +1,362 @@
+[
+  {
+    "id": "exp_voltmeter_calibration",
+    "title": "Calibration of Voltmeter using Potentiometer",
+    "shortTitle": "Voltmeter Calibration",
+    "shortDescription": "Calibrate an ideal DC voltmeter and plot correction curves using a 10-wire potentiometer.",
+    "category": "Electricity & Magnetism",
+    "imagePlaceholderKey": "voltmeter_calibration_hero",
+    "videoResourceKey": "voltmeter_calibration_video.mp4",
+    "aim": "To calibrate the given DC voltmeter by comparing its readings with potential differences measured across a standard resistor using a potentiometer, and to plot a calibration curve.",
+    "apparatus": [
+      "Potentiometer (10-wire)",
+      "Standard Cadmium / Daniel Cell",
+      "DC Power Supply",
+      "Voltmeter to be Calibrated",
+      "Resistance Box",
+      "Rheostat & Galvanometer",
+      "Jockey & DPDT Switch"
+    ],
+    "theory": "A potentiometer works on the principle that the potential drop across a uniform wire is directly proportional to its length when a constant current flows. By balancing against a standard cell of known EMF, accurate potential drops are measured without drawing current from the circuit under test.",
+    "formulae": [
+      {
+        "symbol": "E_x",
+        "name": "Potentiometric Potential",
+        "formulaText": "V_actual = E_s * (l_2 / l_1)",
+        "explanation": "Where E_s is standard cell EMF, l_1 is balance length for standard cell, and l_2 is balance length for voltmeter potential."
+      },
+      {
+        "symbol": "ΔV",
+        "name": "Correction Factor",
+        "formulaText": "ΔV = V_actual - V_observed",
+        "explanation": "Difference between potentiometer potential and voltmeter reading."
+      }
+    ],
+    "procedure": [
+      "Connect the primary circuit with storage battery, rheostat, and potentiometer wire in series.",
+      "Connect standard cell and voltmeter circuit to the secondary side via DPDT switch.",
+      "Obtain null point l_1 for standard cell E_s = 1.0186 V.",
+      "Switch to voltmeter circuit and set voltmeter reading to 0.5 V, 1.0 V, 1.5 V, etc.",
+      "Obtain corresponding balance length l_2 for each voltmeter setting.",
+      "Calculate actual voltage V_actual and error ΔV, then plot ΔV vs observed V."
+    ],
+    "observationTable": {
+      "headers": ["Voltmeter Reading V_obs (V)", "Balancing Length l_2 (cm)", "Actual Voltage V_act (V)", "Error ΔV = V_act - V_obs (V)"],
+      "rows": [
+        ["0.50", "195.4", "0.492", "-0.008"],
+        ["1.00", "392.1", "0.988", "-0.012"],
+        ["1.50", "594.8", "1.498", "-0.002"],
+        ["2.00", "796.2", "2.006", "+0.006"],
+        ["2.50", "994.0", "2.504", "+0.004"]
+      ]
+    },
+    "calculations": "Using E_s = 1.0186 V and l_1 = 404.2 cm:\nPotential gradient k = E_s / l_1 = 1.0186 / 404.2 = 0.002520 V/cm.\nFor l_2 = 392.1 cm: V_act = 0.002520 * 392.1 = 0.988 V.\nCorrection ΔV = 0.988 - 1.000 = -0.012 V.",
+    "result": "The calibration curve (Error ΔV vs Voltmeter Reading V) has been plotted successfully.",
+    "precautions": [
+      "All electrical connections must be tight and free from oxide coatings.",
+      "The jockey should be tapped gently, never dragged along the delicate potentiometer wire.",
+      "Current in the primary circuit must remain strictly constant during observations."
+    ],
+    "funFacts": [
+      "The potentiometer draws zero current at balance point, making it an ideal infinite-impedance voltmeter!",
+      "Johan Christian Poggendorff invented the potentiometer principles in 1841."
+    ],
+    "collegeNotes": "Viva Voce Tip: Why is a potentiometer preferred over a standard voltmeter? (Answer: Voltmeter draws current causing internal resistance voltage drop, whereas potentiometer is a null device)."
+  },
+  {
+    "id": "exp_dielectric_constant",
+    "title": "Determination of Dielectric Constant of the Sample",
+    "shortTitle": "Dielectric Constant",
+    "shortDescription": "Measure capacitance variation with solid/liquid dielectric insertion to find relative permittivity.",
+    "category": "Electromagnetism",
+    "imagePlaceholderKey": "dielectric_constant_hero",
+    "videoResourceKey": "dielectric_constant_video.mp4",
+    "aim": "To measure the capacitance of a parallel plate capacitor with air and dielectric material, and calculate the dielectric constant (εr) of the given sample.",
+    "apparatus": [
+      "Parallel Plate Capacitor Cell",
+      "High Precision LCR Meter / AC Bridge",
+      "Dielectric Sample Plates (Glass, Bakelite, Teflon)",
+      "Vernier Caliper and Micrometer",
+      "Shielded Coaxial Connecting Cables"
+    ],
+    "theory": "The dielectric constant (relative permittivity εr) is the ratio of permittivity of dielectric medium to permittivity of free space. Inserting a dielectric of thickness d between parallel plates increases capacitance from C0 = (ε0 * A) / d to C = εr * C0.",
+    "formulae": [
+      {
+        "symbol": "ε_r",
+        "name": "Dielectric Constant Ratio",
+        "formulaText": "ε_r = C_dielectric / C_air",
+        "explanation": "Ratio of measured capacitance with dielectric slab inserted to capacitance with air gap."
+      },
+      {
+        "symbol": "C_0",
+        "name": "Air Capacitance",
+        "formulaText": "C_0 = (ε_0 * A) / d",
+        "explanation": "Where ε_0 = 8.854 × 10^-12 F/m, A is plate area, and d is plate separation."
+      }
+    ],
+    "procedure": [
+      "Measure diameter of circular capacitor plates using vernier caliper to calculate area A.",
+      "Measure thickness d of dielectric sample plate using micrometer screw gauge.",
+      "Set plate separation to d and measure air capacitance C_air using digital LCR meter at 1 kHz.",
+      "Insert dielectric slab between capacitor plates firmly ensuring no air gap.",
+      "Record new capacitance value C_dielectric and repeat for different test materials."
+    ],
+    "observationTable": {
+      "headers": ["Sample Material", "Thickness d (mm)", "Air Cap. C_air (pF)", "Sample Cap. C_d (pF)", "Dielectric Constant ε_r"],
+      "rows": [
+        ["Glass Plate", "2.10", "42.5", "233.8", "5.50"],
+        ["Bakelite Sheet", "1.80", "49.6", "228.2", "4.60"],
+        ["Teflon Sheet", "1.50", "59.5", "125.0", "2.10"]
+      ]
+    },
+    "calculations": "For Glass Plate:\nC_air = 42.5 pF, C_d = 233.8 pF.\nε_r = C_d / C_air = 233.8 / 42.5 = 5.50.",
+    "result": "Dielectric constant of Glass is determined to be 5.50 and Bakelite is 4.60.",
+    "precautions": [
+      "No air gap should remain between capacitor plates and dielectric sample.",
+      "Keep connecting cables short and shielded to minimize stray parasitic capacitance."
+    ],
+    "funFacts": [
+      "Pure water has an unusually high dielectric constant (~80 at 20°C) due to its highly polar molecular structure!",
+      "Supercapacitors use special nanoporous dielectrics to achieve energy storage comparable to chemical batteries."
+    ],
+    "collegeNotes": "Lab Exam Alert: Always subtract lead zero capacitance (C_stray) before calculating ratio ε_r."
+  },
+  {
+    "id": "exp_magnetic_susceptibility",
+    "title": "Determination of Magnetic Susceptibility by Quincke's Method",
+    "shortTitle": "Magnetic Susceptibility",
+    "shortDescription": "Measure rise/fall of paramagnetic liquid column in U-tube under strong magnetic field.",
+    "category": "Magnetism & Fluids",
+    "imagePlaceholderKey": "magnetic_susceptibility_hero",
+    "videoResourceKey": "magnetic_susceptibility_video.mp4",
+    "aim": "To determine the magnetic susceptibility (χ) of a paramagnetic liquid (Ferric Chloride solution) using Quincke's method.",
+    "apparatus": [
+      "Quincke's U-Tube Assembly",
+      "Electromagnet with Constant Current Power Supply",
+      "Traveling Microscope",
+      "Digital Gaussmeter with Hall Probe",
+      "Ferric Chloride (FeCl3) Solution",
+      "Specific Gravity Bottle"
+    ],
+    "theory": "When a narrow leg of U-tube containing paramagnetic liquid is placed between pole pieces of a strong electromagnet, magnetic force pulls liquid upward. The upward force balances hydrostatic pressure difference ΔP = (ρ - ρ_air) * g * h.",
+    "formulae": [
+      {
+        "symbol": "χ",
+        "name": "Volume Susceptibility",
+        "formulaText": "χ = (2 * (ρ - ρ_0) * g * h) / (μ_0 * H^2)",
+        "explanation": "Where ρ is liquid density, ρ_0 is air density, h is column rise, and H is magnetic field intensity."
+      },
+      {
+        "symbol": "χ_m",
+        "name": "Mass Susceptibility",
+        "formulaText": "χ_m = χ / ρ",
+        "explanation": "Volume susceptibility divided by solution density."
+      }
+    ],
+    "procedure": [
+      "Clean Quincke's U-tube and fill narrow leg with ferric chloride solution.",
+      "Position narrow U-tube leg precisely between electromagnet pole pieces.",
+      "Focus traveling microscope on liquid meniscus and record initial level h_0.",
+      "Turn on electromagnet current to generate field H = 0.2 Tesla, record raised level h_1.",
+      "Repeat for magnetic field H = 0.3 T, 0.4 T, 0.5 T and plot h vs H²."
+    ],
+    "observationTable": {
+      "headers": ["Current I (A)", "Mag Field H (Tesla)", "Initial Level h_0 (cm)", "Final Level h_1 (cm)", "Rise h (cm)", "H² (T²)"],
+      "rows": [
+        ["1.0", "0.20", "4.120", "4.152", "0.032", "0.040"],
+        ["1.5", "0.30", "4.120", "4.192", "0.072", "0.090"],
+        ["2.0", "0.40", "4.120", "4.248", "0.128", "0.160"],
+        ["2.5", "0.50", "4.120", "4.320", "0.200", "0.250"]
+      ]
+    },
+    "calculations": "Slope of h vs H² = 0.80 cm/T² = 0.0080 m/T².\nUsing ρ = 1200 kg/m³, g = 9.8 m/s², μ_0 = 4π × 10^-7 H/m:\nχ = (2 * 1200 * 9.8 * 0.0080) / (4π × 10^-7) = 1.50 × 10^-4 (SI units).",
+    "result": "Magnetic susceptibility of Ferric Chloride solution is determined to be 1.50 × 10^-4.",
+    "precautions": [
+      "The U-tube must be strictly vertical so liquid meniscus moves smoothly.",
+      "Do not disturb or vibrate U-tube setup while taking traveling microscope readings."
+    ],
+    "funFacts": [
+      "Paramagnetic materials are attracted toward stronger magnetic fields, whereas diamagnetic materials (like water) are repelled!",
+      "Frog levitation experiments demonstrated strong diamagnetism of biological tissue in high magnetic fields (~16 Tesla)."
+    ],
+    "collegeNotes": "Viva Voce Note: Why is a narrow U-tube leg placed in uniform field region? (Answer: To ensure liquid cross section experiences uniform gradient force)."
+  },
+  {
+    "id": "exp_particle_size",
+    "title": "Determination of Particle Size using Lycopodium Slide",
+    "shortTitle": "Particle Size",
+    "shortDescription": "Calculate micro-particle diameter using laser diffraction rings on a lycopodium slide.",
+    "category": "Laser & Wave Optics",
+    "imagePlaceholderKey": "particle_size_hero",
+    "videoResourceKey": "particle_size_video.mp4",
+    "aim": "To determine the average particle size (diameter d) of lycopodium powder using laser light diffraction.",
+    "apparatus": [
+      "Semiconductor Diode Laser (λ = 632.8 nm / 650 nm)",
+      "Glass Slide Dusted with Lycopodium Powder",
+      "Screen with Millimeter Grid Graph",
+      "Optical Bench Rail with Sliding Carriers",
+      "Measuring Tape / Meter Scale"
+    ],
+    "theory": "When a monochromatic laser beam passes through a slide containing uniform spherical lycopodium spores, light diffracts around individual particles. The superposed diffracted rays produce circular diffraction rings on a screen according to Airy disk theory.",
+    "formulae": [
+      {
+        "symbol": "d",
+        "name": "Particle Diameter Formula",
+        "formulaText": "d = (1.22 * λ * D) / r_1",
+        "explanation": "Where λ is laser wavelength, D is slide-to-screen distance, and r_1 is radius of 1st dark ring."
+      },
+      {
+        "symbol": "sin(θ)",
+        "name": "Diffraction Angle",
+        "formulaText": "sin(θ_n) = r_n / sqrt(r_n^2 + D^2)",
+        "explanation": "Angular radius of nth dark ring."
+      }
+    ],
+    "procedure": [
+      "Mount diode laser and lycopodium glass slide on optical bench stand.",
+      "Align laser beam perpendicular to slide surface.",
+      "Set distance between lycopodium slide and screen D = 1.0 meter.",
+      "Observe circular bright and dark diffraction rings centered on direct laser spot.",
+      "Measure horizontal and vertical diameter of 1st and 2nd dark rings on screen grid."
+    ],
+    "observationTable": {
+      "headers": ["Order n", "Distance D (cm)", "Horiz. Dia. 2r (cm)", "Vert. Dia. 2r (cm)", "Mean Ring Radius r (cm)", "Particle Size d (μm)"],
+      "rows": [
+        ["1st Dark", "100.0", "5.10", "5.14", "2.56", "30.1"],
+        ["1st Dark", "120.0", "6.12", "6.18", "3.075", "30.2"],
+        ["1st Dark", "150.0", "7.64", "7.70", "3.835", "30.1"]
+      ]
+    },
+    "calculations": "For D = 100 cm = 1.0 m, λ = 632.8 nm = 6.328 × 10^-7 m, mean r_1 = 2.56 cm = 0.0256 m:\nd = (1.22 * 6.328 × 10^-7 * 1.0) / 0.0256 = 3.015 × 10^-5 m = 30.15 μm.",
+    "result": "The average particle diameter of lycopodium powder is determined to be 30.15 μm.",
+    "precautions": [
+      "Lycopodium powder layer on glass slide must be extremely thin and uniform.",
+      "Never look directly into the laser beam or specular reflections."
+    ],
+    "funFacts": [
+      "Lycopodium powder consists of dried spores of clubmoss plants, remarkably uniform in size (~30 micrometers)!",
+      "Laser diffraction particle sizing is the gold standard technique used in pharmaceutical drug manufacturing."
+    ],
+    "collegeNotes": "Lab Exam Tip: Measure both horizontal and vertical ring diameters to average out slight ellipticity."
+  },
+  {
+    "id": "exp_distance_plot_ldr",
+    "title": "Resistance-Distance Plot of LDR",
+    "shortTitle": "Distance Plot of LDR",
+    "shortDescription": "Study inverse square law of illuminance by plotting LDR resistance against light source distance.",
+    "category": "Optoelectronics",
+    "imagePlaceholderKey": "distance_plot_ldr_hero",
+    "videoResourceKey": "distance_plot_ldr_video.mp4",
+    "aim": "To study the variation of electrical resistance of a Light Dependent Resistor (LDR) with distance from a light source and verify the inverse square law of illumination.",
+    "apparatus": [
+      "Light Dependent Resistor (CdS LDR Cell)",
+      "Incandescent Light Bulb (60W) on Optical Bench",
+      "Digital Multimeter / Precision Ohmmeter",
+      "Light Shield Enclosure / Dark Box",
+      "Meter Scale"
+    ],
+    "theory": "An LDR (Cadmium Sulfide cell) is a semiconductor whose resistance decreases non-linearly with increasing incident illuminance E. Because illuminance follows inverse square law E ∝ 1/d², resistance R increases as distance d increases.",
+    "formulae": [
+      {
+        "symbol": "R",
+        "name": "Resistance-Distance Power Law",
+        "formulaText": "R = k * d^α",
+        "explanation": "Where R is resistance, d is source distance, k is constant, and α is power coefficient (~1.4 - 2.0)."
+      },
+      {
+        "symbol": "log(R)",
+        "name": "Linearized Relation",
+        "formulaText": "log10(R) = log10(k) + α * log10(d)",
+        "explanation": "Slope of log(R) vs log(d) yields power exponent α."
+      }
+    ],
+    "procedure": [
+      "Place LDR cell inside dark enclosure box aligned with light bulb axis.",
+      "Connect LDR terminals to digital multimeter set in 200 kΩ autorange mode.",
+      "Position light source at initial distance d = 20 cm from LDR and record resistance R.",
+      "Increase distance in steps of 10 cm up to d = 100 cm recording steady resistance values.",
+      "Plot R vs d graph and log10(R) vs log10(d) straight line graph."
+    ],
+    "observationTable": {
+      "headers": ["Distance d (cm)", "Resistance R (kΩ)", "log10(d)", "log10(R)"],
+      "rows": [
+        ["20.0", "2.10", "1.301", "0.322"],
+        ["30.0", "4.20", "1.477", "0.623"],
+        ["40.0", "7.10", "1.602", "0.851"],
+        ["50.0", "10.60", "1.699", "1.025"],
+        ["60.0", "14.80", "1.778", "1.170"],
+        ["80.0", "25.20", "1.903", "1.401"]
+      ]
+    },
+    "calculations": "From log10(R) vs log10(d) graph:\nSlope α = (1.401 - 0.322) / (1.903 - 1.301) = 1.079 / 0.602 = 1.79.\nThis confirms power relationship R ∝ d^1.79.",
+    "result": "Variation of LDR resistance with distance has been studied and logarithmic power slope α = 1.79 was determined.",
+    "precautions": [
+      "Ensure ambient room light is fully excluded to prevent stray illumination background.",
+      "Allow 30 seconds at each distance for LDR semiconductor response to stabilize."
+    ],
+    "funFacts": [
+      "CdS LDRs mimic human eye spectral sensitivity peak (~550 nm green light)!",
+      "LDRs are widely used in automatic dusk-to-dawn street lights and camera exposure sensors."
+    ],
+    "collegeNotes": "Viva Voce Alert: Why is log(R) vs log(d) used instead of R vs d? (Answer: Converts non-linear power curve into straight line for easier slope calculation)."
+  },
+  {
+    "id": "exp_plancks_constant",
+    "title": "Determination of Planck's Constant",
+    "shortTitle": "Planck's Constant",
+    "shortDescription": "Measure photoelectric stopping potential for different light wavelengths to determine Planck's constant (h).",
+    "category": "Quantum Physics",
+    "imagePlaceholderKey": "plancks_constant_hero",
+    "videoResourceKey": "plancks_constant_video.mp4",
+    "aim": "To determine Planck's constant (h) and work function using multi-wavelength LEDs or photoelectric cell apparatus.",
+    "apparatus": [
+      "Photoelectric Cell / Multi-LED Photo Kit (Red, Yellow, Green, Blue LEDs)",
+      "Variable Reverse DC Bias Power Supply",
+      "Digital Micro-Ammeter (nA resolution)",
+      "Precision Digital Voltmeter",
+      "Connecting Wires"
+    ],
+    "theory": "According to Einstein's photoelectric equation, maximum kinetic energy of emitted photoelectrons is E_k = e * V0 = h * ν - Φ, where V0 is stopping potential, ν is light frequency (c / λ), and Φ is work function. A graph of V0 vs frequency ν gives a straight line with slope (h / e).",
+    "formulae": [
+      {
+        "symbol": "h",
+        "name": "Planck's Constant Formula",
+        "formulaText": "h = e * (dV_0 / dν)",
+        "explanation": "Where e = 1.602 × 10^-19 C, and (dV_0 / dν) is slope of stopping potential vs light frequency."
+      },
+      {
+        "symbol": "ν",
+        "name": "Light Frequency",
+        "formulaText": "ν = c / λ",
+        "explanation": "Where c = 3.0 × 10^8 m/s and λ is emission wavelength."
+      }
+    ],
+    "procedure": [
+      "Select first color LED (Red λ = 650 nm) and connect to forward threshold bias circuit.",
+      "Measure knee turn-on / stopping voltage V_0 at which photocurrent just drops to zero.",
+      "Repeat stopping potential measurements for Yellow (590 nm), Green (525 nm), and Blue (470 nm) LEDs.",
+      "Calculate light frequency ν = c / λ for each LED color.",
+      "Plot stopping potential V_0 on Y-axis against frequency ν on X-axis and determine slope."
+    ],
+    "observationTable": {
+      "headers": ["LED Color", "Wavelength λ (nm)", "Frequency ν (10^14 Hz)", "Stopping Potential V_0 (V)"],
+      "rows": [
+        ["Red", "650", "4.615", "1.52"],
+        ["Yellow", "590", "5.085", "1.71"],
+        ["Green", "525", "5.714", "1.98"],
+        ["Blue", "470", "6.383", "2.26"]
+      ]
+    },
+    "calculations": "From V_0 vs ν graph:\nSlope (dV_0 / dν) = (2.26 - 1.52) / ((6.383 - 4.615) × 10^14) = 0.74 / (1.768 × 10^14) = 4.1855 × 10^-15 V·s.\nh = e * slope = (1.602 × 10^-19 C) * (4.1855 × 10^-15 V·s) = 6.70 × 10^-34 J·s.",
+    "result": "Planck's constant (h) is calculated to be 6.70 × 10^-34 J·s (Standard value = 6.626 × 10^-34 J·s).",
+    "precautions": [
+      "Use high-sensitivity nano-ammeter to pinpoint exact zero-current stopping potential.",
+      "Keep experimental setup away from ambient room illumination."
+    ],
+    "funFacts": [
+      "Max Planck introduced the quantum concept h in 1900 to solve the UV Catastrophe in blackbody radiation!",
+      "Planck's constant is one of the fundamental constants used since 2019 to officially define the SI kilogram mass standard."
+    ],
+    "collegeNotes": "Viva Voce Note: What is the significance of the Y-intercept on V_0 vs ν graph? (Answer: Y-intercept equals (-Φ / e), giving the material's work function)."
+  }
+]

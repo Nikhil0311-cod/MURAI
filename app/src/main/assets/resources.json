@@ -1,0 +1,140 @@
+[
+  {
+    "id": "res_formulas",
+    "title": "Formula Library",
+    "description": "Essential formulas across optics, mechanics, thermodynamics, and electromagnetism.",
+    "category": "Core Reference",
+    "imagePlaceholderKey": "formulas_card",
+    "summaryText": "Comprehensive collection of standard college physics equations and variable definitions.",
+    "keyFormulas": [
+      {
+        "symbol": "n",
+        "name": "Prism Formula",
+        "formulaText": "n = sin((A + Dm)/2) / sin(A/2)",
+        "explanation": "Refractive index in optical spectrometry."
+      },
+      {
+        "symbol": "Y",
+        "name": "Young's Modulus",
+        "formulaText": "Y = (F * L) / (A * l)",
+        "explanation": "Tensile elastic modulus ratio."
+      },
+      {
+        "symbol": "g",
+        "name": "Pendulum Acceleration",
+        "formulaText": "g = 4 * π^2 * (L / T^2)",
+        "explanation": "Gravitational field acceleration."
+      }
+    ],
+    "detailedContent": "The Murai Formula Library provides derivation summaries and variable definitions for all core college physics lab experiments.\n\nOptics Equations:\n- Snell's Law: n1 * sin(θ1) = n2 * sin(θ2)\n- Lens Maker Formula: 1/f = (n - 1) * (1/R1 - 1/R2)\n- Grating Equation: (a + b) * sin(θ) = n * λ\n\nElectrical Equations:\n- Ohm's Law: V = I * R\n- Wheatstone Bridge: P / Q = R / S\n- Wire Resistivity: ρ = (R * A) / L"
+  },
+  {
+    "id": "res_constants",
+    "title": "Physical Constants",
+    "description": "Universal physical constants with high-precision SI values and uncertainty margins.",
+    "category": "Constants",
+    "imagePlaceholderKey": "constants_card",
+    "summaryText": "Standard CODATA recommended values for universal constants used in experimental calculations.",
+    "keyFormulas": [
+      {
+        "symbol": "c",
+        "name": "Speed of Light",
+        "formulaText": "2.99792458 × 10^8 m/s",
+        "explanation": "Exact vacuum speed of electromagnetic waves."
+      },
+      {
+        "symbol": "h",
+        "name": "Planck Constant",
+        "formulaText": "6.62607015 × 10^-34 J·s",
+        "explanation": "Quantum of electromagnetic action."
+      },
+      {
+        "symbol": "e",
+        "name": "Elementary Charge",
+        "formulaText": "1.602176634 × 10^-19 C",
+        "explanation": "Magnitude of electric charge carried by a single electron."
+      }
+    ],
+    "detailedContent": "Key Standard Constants:\n\n- Acceleration due to gravity (Standard g): 9.80665 m/s²\n- Permittivity of free space (ε0): 8.8541878128 × 10^-12 F/m\n- Permeability of free space (μ0): 1.25663706212 × 10^-6 N/A²\n- Electron rest mass (me): 9.1093837015 × 10^-31 kg\n- Avogadro constant (NA): 6.02214076 × 10^23 mol^-1\n- Boltzmann constant (k): 1.380649 × 10^-23 J/K"
+  },
+  {
+    "id": "res_units",
+    "title": "Units and Dimensions",
+    "description": "SI base units, derived units, dimensional formulas, and unit conversion factors.",
+    "category": "Metrology",
+    "imagePlaceholderKey": "units_card",
+    "summaryText": "Standardized unit systems and dimensional analysis rules for lab observations.",
+    "keyFormulas": [
+      {
+        "symbol": "[Y]",
+        "name": "Young's Modulus Dimension",
+        "formulaText": "[M^1 L^-1 T^-2]",
+        "explanation": "Pressure / Stress dimension."
+      },
+      {
+        "symbol": "[ρ]",
+        "name": "Resistivity Dimension",
+        "formulaText": "[M^1 L^3 T^-3 A^-2]",
+        "explanation": "Specific electrical resistance."
+      }
+    ],
+    "detailedContent": "SI Base Units:\n1. Length: meter (m)\n2. Mass: kilogram (kg)\n3. Time: second (s)\n4. Electric Current: ampere (A)\n5. Temperature: kelvin (K)\n6. Amount of Substance: mole (mol)\n7. Luminous Intensity: candela (cd)\n\nDimensional Homogeneity:\nEvery valid physical equation must have identical dimensional expressions on both left and right hand sides."
+  },
+  {
+    "id": "res_error_analysis",
+    "title": "Error Analysis",
+    "description": "Systematic vs random errors, instrumental least count, propagation of uncertainties.",
+    "category": "Lab Practice",
+    "imagePlaceholderKey": "error_analysis_card",
+    "summaryText": "Guide to estimating observational uncertainty and calculating percentage errors.",
+    "keyFormulas": [
+      {
+        "symbol": "ΔZ/Z",
+        "name": "Product Propagation",
+        "formulaText": "ΔZ / Z = ΔA / A + ΔB / B",
+        "explanation": "For Z = A * B or Z = A / B."
+      },
+      {
+        "symbol": "% Error",
+        "name": "Percentage Error",
+        "formulaText": "((|Observed - Standard|) / Standard) * 100%",
+        "explanation": "Percentage discrepancy from standard value."
+      }
+    ],
+    "detailedContent": "Types of Lab Errors:\n\n1. Systematic Errors:\n- Instrumental errors (Zero error of calipers, backlash in micrometer screws).\n- Environmental influences (temperature fluctuations).\n- Personal bias in judging coincidence.\n\n2. Random Errors:\n- Unavoidable minor fluctuations. Reduced by taking mean of multiple observations.\n\nLeast Count Formulas:\n- Vernier Caliper LC = 1 MSD - 1 VSD = 0.01 cm or 0.1 mm.\n- Screw Gauge LC = Pitch / Total Head Scale Divisions = 0.001 cm or 0.01 mm."
+  },
+  {
+    "id": "res_graphs",
+    "title": "Graphs and Calculations",
+    "description": "Linear regression, slope calculation, curve fitting, and best practices for lab plotting.",
+    "category": "Data Analysis",
+    "imagePlaceholderKey": "graphs_card",
+    "summaryText": "Methods for plotting observations, selecting scale, and extracting physical constants from slopes.",
+    "keyFormulas": [
+      {
+        "symbol": "m",
+        "name": "Graph Slope",
+        "formulaText": "m = (y2 - y1) / (x2 - x1)",
+        "explanation": "Gradient of straight line graph."
+      }
+    ],
+    "detailedContent": "Rules for Graph Plotting in Physics:\n\n1. Choose scale such that the plot occupies at least 70% of the graph paper area.\n2. Always label both axes with variable symbol and units (e.g. Length L / cm, T² / s²).\n3. Draw best-fit straight line passing through maximum data points.\n4. Do not select experimental data points as slope triangle vertices; choose points on the best-fit line."
+  },
+  {
+    "id": "res_concepts",
+    "title": "Scientific Concepts",
+    "description": "Core physical principles: wave interference, elasticity, wave-particle duality, resonance.",
+    "category": "Theory",
+    "imagePlaceholderKey": "concepts_card",
+    "summaryText": "Conceptual summaries explaining the physical mechanisms behind laboratory experiments.",
+    "keyFormulas": [
+      {
+        "symbol": "Δφ",
+        "name": "Interference Phase Difference",
+        "formulaText": "Δφ = (2π / λ) * Δx",
+        "explanation": "Phase difference from optical path difference Δx."
+      }
+    ],
+    "detailedContent": "Conceptual Highlights:\n\n- Huygens' Principle: Every point on a wavefront acts as a source of secondary spherical wavelets.\n- Superposition Principle: Net displacement at a point is the vector sum of individual wave displacements.\n- Hooke's Law: Within elastic limit, stress is directly proportional to strain."
+  }
+]

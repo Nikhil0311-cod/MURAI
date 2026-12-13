@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Particle Size — Laser Diffraction (Lycopodium Slide)</title>
+<style>
+  :root {
+    --bg: #F3F4F6;
+    --outer-shell: #E5E7EB;
+    --card: #FFFFFF;
+    --panel: #F8FAFC;
+    --track: #E5E7EB;
+    --text: #111827;
+    --muted: #6B7280;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --btn-fill: #F3F4F6;
+    --btn-fill-hover: #E5E7EB;
+    --green: #16A34A;
+    --green-soft: rgba(22, 163, 74, 0.12);
+    --amber: #D97706;
+    --amber-soft: rgba(217, 119, 6, 0.14);
+    --red: #DC2626;
+    --red-soft: rgba(220, 38, 38, 0.12);
+    --border: rgba(17, 24, 39, 0.08);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  html[data-theme="dark"] {
+    --bg: #0B0C0E;
+    --outer-shell: #131418;
+    --card: #1B1D22;
+    --panel: #15171C;
+    --track: #23262E;
+    --text: #ECEEF2;
+    --muted: #9CA3AF;
+    --accent: #3B82F6;
+    --accent-hover: #2563EB;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --btn-fill: #23262E;
+    --btn-fill-hover: #2D313B;
+    --green: #34D399;
+    --green-soft: rgba(52, 211, 153, 0.16);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.16);
+    --border: rgba(255, 255, 255, 0.07);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+  }
+  body { display: flex; padding: 10px 14px 12px; gap: 12px; }
+
+  .shell {
+    background: var(--outer-shell);
+    border-radius: 26px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+  .card-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .card-title { font-size: 13px; font-weight: 700; letter-spacing: -0.2px; }
+  .pill {
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    white-space: nowrap;
+  }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+
+  /* Left Workstation */
+  .left-col { flex: 1.52; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .top-row { display: flex; gap: 10px; height: 40%; min-height: 188px; }
+  .schematic-shell { flex: 1.25; min-width: 0; }
+  .meters-col { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .meter-shell { flex: 1; }
+  .meter-card { padding: 10px 14px; justify-content: center; }
+  .meter-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .meter-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .meter-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+  .meter-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .meter-track { width: 100%; height: 9px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.16s ease-out, background 0.2s; }
+
+  .bench-shell { flex: 1; min-height: 0; }
+  .bench-card { padding: 12px 14px; }
+  .canvas-box {
+    flex: 1; min-height: 0;
+    background: var(--panel);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  canvas.bench-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: ew-resize; }
+  .bench-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-shrink: 0;
+  }
+  .bench-hint { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .stepper-row { display: flex; gap: 5px; }
+  .step-btn {
+    border: none; border-radius: 999px;
+    background: var(--btn-fill); color: var(--text);
+    font-size: 11.5px; font-weight: 700;
+    padding: 6px 11px; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .step-btn:hover { background: var(--btn-fill-hover); }
+  .step-btn:active { transform: scale(0.95); }
+
+  /* Right Controls & Analytics */
+  .right-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 315px; }
+
+  /* Liquid Sliding Pill Segmented Control */
+  .mode-switch {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    background: var(--track);
+    border-radius: 999px;
+    padding: 4px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .seg-pill {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .mode-switch .seg-pill { height: 36px; }
+  .mode-btn {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    height: 36px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .mode-btn.active { color: var(--text); }
+
+  .ctrl-shell { flex-shrink: 0; }
+  .ctrl-card { gap: 9px; padding: 12px 14px; }
+  .ctrl-row { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-label-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ctrl-val { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  select {
+    width: 100%; height: 36px;
+    background: var(--btn-fill); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 0 12px; font-size: 13px; font-weight: 600;
+    outline: none; cursor: pointer;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex-shrink: 0; }
+  .tele-cell {
+    background: var(--card); border-radius: 15px; padding: 8px 12px;
+    border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  .tele-k { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .tele-v { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  .action-row { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-primary, .btn-sec, .btn-danger {
+    height: 38px; border: none; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .btn-primary:active, .btn-sec:active, .btn-danger:active { transform: scale(0.97); }
+  .btn-primary {
+    flex: 1.35; background: var(--accent); color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.30);
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-sec { flex: 1; background: var(--btn-fill); color: var(--text); border: 1px solid var(--border); }
+  .btn-sec:hover { background: var(--btn-fill-hover); }
+  .btn-danger { padding: 0 14px; background: var(--red-soft); color: var(--red); }
+
+  .analytics-shell { flex: 1; min-height: 0; }
+  .analytics-card { gap: 8px; padding: 12px 14px; }
+  .subtabs {
+    position: relative; display: flex; gap: 4px;
+    background: var(--track); padding: 4px; border-radius: 999px; flex-shrink: 0;
+  }
+  .subtabs .seg-pill { height: 30px; }
+  .subtab {
+    position: relative; z-index: 1; flex: 1; height: 30px;
+    border-radius: 999px; border: none; background: transparent;
+    color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: color 0.2s;
+  }
+  .subtab.active { color: var(--text); }
+  .panel-body { flex: 1; min-height: 0; display: none; flex-direction: column; }
+  .panel-body.active { display: flex; }
+
+  .graph-wrap { flex: 1; min-height: 0; background: var(--panel); border-radius: 14px; padding: 8px; border: 1px solid var(--border); }
+  canvas.graph-canvas { width: 100%; height: 100%; display: block; }
+  .table-wrap { flex: 1; overflow-y: auto; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: center; }
+  th { position: sticky; top: 0; background: var(--track); color: var(--muted); padding: 7px 6px; font-weight: 700; }
+  td { padding: 6px; border-top: 1px solid var(--border); color: var(--text); }
+  .del-btn { background: var(--red-soft); border: none; color: var(--red); border-radius: 999px; font-weight: 700; cursor: pointer; padding: 2px 8px; font-size: 11px; }
+
+  .viva-box {
+    flex: 1; overflow-y: auto; background: var(--panel); border-radius: 14px;
+    border: 1px solid var(--border); padding: 12px;
+    font-size: 12.5px; line-height: 1.5; color: var(--muted);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .viva-box strong { color: var(--text); }
+  .formula-code {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    background: var(--accent-soft); color: var(--accent);
+    padding: 8px 10px; border-radius: 10px; font-weight: 700; font-size: 12px;
+  }
+  @media (max-width: 820px), (orientation: portrait) {
+    html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+    body { flex-direction: column; padding: 10px; gap: 10px; }
+    .left-col, .right-col { flex: none; width: 100%; min-width: 0; }
+    .top-row { flex-direction: column; height: auto; min-height: 0; }
+    .bench-shell { min-height: 260px; }
+    .analytics-shell { min-height: 310px; }
+    .bench-controls { flex-direction: column; align-items: stretch; }
+    .stepper-row { justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- LEFT WORKSTATION -->
+  <div class="left-col">
+    <div class="top-row">
+      <!-- Live Laser Diffraction Optical Schematic -->
+      <div class="shell schematic-shell">
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-title">Fraunhofer Diffraction Setup</span>
+            <span class="pill" id="laserPill">632.8 nm</span>
+          </div>
+          <svg id="schematicSvg" viewBox="0 0 360 165" style="width:100%; flex:1; min-height:0;"></svg>
+        </div>
+      </div>
+
+      <!-- Dual Precision Meters -->
+      <div class="meters-col">
+        <div class="shell meter-shell">
+          <div class="card meter-card">
+            <div class="meter-top">
+              <span class="meter-label">1st Dark Ring Radius (r₁)</span>
+              <span class="meter-val" id="meterR1Val" style="color: var(--accent);">2.57 cm</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="meterR1Bar" style="background: var(--accent);"></div></div>
+            <div class="meter-sub" id="meterR1Sub">2nd dark ring r₂ = 4.70 cm</div>
+          </div>
+        </div>
+
+        <div class="shell meter-shell">
+          <div class="card meter-card">
+            <div class="meter-top">
+              <span class="meter-label">Diffraction Angle (θ₁)</span>
+              <span class="meter-val" id="meterThetaVal" style="color: var(--green);">1.47°</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="meterThetaBar" style="background: var(--green);"></div></div>
+            <div class="meter-sub" id="meterThetaSub">Screen distance D = 100 cm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Diffraction Bench & Airy Screen -->
+    <div class="shell bench-shell">
+      <div class="card bench-card">
+        <div class="card-hdr">
+          <span class="card-title">Interactive Optical Bench &amp; Airy Pattern Screen</span>
+          <span class="pill green" id="screenModePill">Dark-Ring View</span>
+        </div>
+        <div class="canvas-box">
+          <canvas id="benchCanvas" class="bench-canvas"></canvas>
+        </div>
+        <div class="bench-controls">
+          <span class="bench-hint">Drag horizontally across the screen to vary distance D (60–180 cm)</span>
+          <div class="stepper-row">
+            <button class="step-btn" onclick="nudgeD(-10)">−10 cm</button>
+            <button class="step-btn" onclick="nudgeD(-5)">−5 cm</button>
+            <button class="step-btn" onclick="nudgeD(5)">+5 cm</button>
+            <button class="step-btn" onclick="nudgeD(10)">+10 cm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT CONTROLS & ANALYTICS -->
+  <div class="right-col">
+    <div class="mode-switch">
+      <div class="seg-pill" id="modePill"></div>
+      <button class="mode-btn active" id="btnRingMode" onclick="setViewMode('rings')">1. Airy Rings (r₁)</button>
+      <button class="mode-btn" id="btnVerifyMode" onclick="setViewMode('verify')">2. Verify Particle d</button>
+    </div>
+
+    <div class="shell ctrl-shell">
+      <div class="card ctrl-card">
+        <div class="ctrl-row">
+          <div class="ctrl-label-row"><span>Laser Wavelength (λ)</span></div>
+          <select id="laserSelect">
+            <option value="632.8" data-color="#EF4444" data-name="He-Ne Red">He-Ne Red Laser (λ = 632.8 nm)</option>
+            <option value="532.0" data-color="#22C55E" data-name="DPSS Green">DPSS Green Laser (λ = 532.0 nm)</option>
+            <option value="405.0" data-color="#A855F7" data-name="Violet Diode">Violet Diode Laser (λ = 405.0 nm)</option>
+          </select>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label-row"><span>Slide-to-Screen Distance (D)</span><span class="ctrl-val" id="dVal">100 cm</span></div>
+          <input type="range" id="distSlider" min="60" max="180" step="5" value="100">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label-row"><span>Lycopodium Particle Diameter (d)</span><span class="ctrl-val" id="sizeVal">30.0 μm</span></div>
+          <input type="range" id="sizeSlider" min="15" max="60" step="0.5" value="30.0">
+        </div>
+      </div>
+    </div>
+
+    <div class="telemetry-grid">
+      <div class="tele-cell">
+        <div class="tele-k">Wavelength (λ)</div>
+        <div class="tele-v" id="teleLambda">632.8 nm</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">1st Dark Ring (r₁)</div>
+        <div class="tele-v" id="teleR1">2.57 cm</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">2nd Dark Ring (r₂)</div>
+        <div class="tele-v" id="teleR2">4.70 cm</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Calculated d</div>
+        <div class="tele-v" id="teleD">30.0 μm</div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-primary" onclick="recordObservation()">Record Reading</button>
+      <button class="btn-sec" onclick="nudgeD(10)">Step +10 cm</button>
+      <button class="btn-danger" onclick="clearTable()">Reset</button>
+    </div>
+
+    <div class="shell analytics-shell">
+      <div class="card analytics-card">
+        <div class="subtabs">
+          <div class="seg-pill" id="subtabPill"></div>
+          <button class="subtab active" onclick="switchSubTab('graph', this)">r₁ vs D Curve</button>
+          <button class="subtab" onclick="switchSubTab('table', this)">Table (<span id="obsCount">0</span>)</button>
+          <button class="subtab" onclick="switchSubTab('viva', this)">Notes</button>
+        </div>
+
+        <div id="panel-graph" class="panel-body active">
+          <div class="graph-wrap">
+            <canvas id="graphCanvas" class="graph-canvas"></canvas>
+          </div>
+        </div>
+
+        <div id="panel-table" class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>λ (nm)</th><th>D (cm)</th><th>r₁ (cm)</th><th>d (μm)</th><th></th></tr>
+              </thead>
+              <tbody id="obsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-viva" class="panel-body">
+          <div class="viva-box">
+            <div class="formula-code">d = 1.22 · λ · D / r₁</div>
+            <div><strong>1. Babinet's Principle:</strong> Lycopodium spores act as uniform circular obstacles (~30 μm), producing concentric circular Airy diffraction rings identical to a circular aperture.</div>
+            <div><strong>2. Linear Scaling:</strong> Increasing screen distance <em>D</em> expands the ring radius <em>r₁</em> linearly while keeping <em>D / r₁</em> constant.</div>
+            <div><strong>3. Wavelength Effect:</strong> Shorter wavelengths (405 nm violet) compress the diffraction rings compared to longer wavelengths (632.8 nm red).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+    function tc() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        dark,
+        text: dark ? '#ECEEF2' : '#111827',
+        muted: dark ? '#9CA3AF' : '#6B7280',
+        accent: dark ? '#3B82F6' : '#2563EB',
+        green: dark ? '#34D399' : '#16A34A',
+        panel: dark ? '#15171C' : '#F8FAFC',
+        track: dark ? '#23262E' : '#E5E7EB',
+        grid: dark ? 'rgba(255,255,255,0.06)' : 'rgba(17,24,39,0.07)',
+        screenBg: '#090D16',
+        housing: dark ? '#23262E' : '#E2E8F0',
+        wire: dark ? '#64748B' : '#475569'
+      };
+    }
+
+    let viewMode = 'rings';
+    let observations = [];
+
+    const laserSel = document.getElementById('laserSelect');
+    const dSlider = document.getElementById('distSlider');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const benchCanvas = document.getElementById('benchCanvas');
+    const bCtx = benchCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const gCtx = graphCanvas.getContext('2d');
+
+    function movePill(pillId, btnEl) {
+      const pill = document.getElementById(pillId);
+      if (!pill || !btnEl) return;
+      pill.style.width = btnEl.offsetWidth + 'px';
+      pill.style.transform = `translateX(${btnEl.offsetLeft}px)`;
+    }
+
+    function getPhysics() {
+      const opt = laserSel.options[laserSel.selectedIndex];
+      const lambdaNm = parseFloat(opt.value);
+      const beamColor = opt.dataset.color;
+      const laserName = opt.dataset.name;
+      const D = parseFloat(dSlider.value);
+      const dMicrons = parseFloat(sizeSlider.value);
+      const lambdaCm = lambdaNm * 1e-7;
+      const dCm = dMicrons * 1e-4;
+      const r1 = (1.22 * lambdaCm * D) / dCm;
+      const r2 = (2.23 * lambdaCm * D) / dCm;
+      const r3 = (3.24 * lambdaCm * D) / dCm;
+      const thetaDeg = Math.atan(r1 / D) * (180 / Math.PI);
+      const calcD = (1.22 * lambdaCm * D) / r1 * 1e4;
+      return { lambdaNm, beamColor, laserName, D, dMicrons, r1, r2, r3, thetaDeg, calcD };
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const b1 = document.getElementById('btnRingMode');
+      const b2 = document.getElementById('btnVerifyMode');
+      b1.classList.toggle('active', mode === 'rings');
+      b2.classList.toggle('active', mode === 'verify');
+      movePill('modePill', mode === 'rings' ? b1 : b2);
+      document.getElementById('screenModePill').innerText = mode === 'rings' ? 'Dark-Ring View' : 'Micrometer Overlay';
+      drawBench();
+    }
+
+    function nudgeD(delta) {
+      const next = Math.max(60, Math.min(180, parseFloat(dSlider.value) + delta));
+      dSlider.value = next.toFixed(0);
+      updateAll();
+    }
+
+    function switchSubTab(name, btn) {
+      document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-body').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      movePill('subtabPill', btn);
+      document.getElementById('panel-' + name).classList.add('active');
+      if (name === 'graph') setTimeout(drawGraph, 30);
+    }
+
+    function renderSchematic() {
+      const svg = document.getElementById('schematicSvg');
+      const c = tc();
+      const p = getPhysics();
+      const screenX = 165 + ((p.D - 60) / 120) * 145;
+      const spread = Math.min(40, Math.max(12, p.r1 * 4.5));
+
+      svg.innerHTML = `
+        <!-- Optical Rail -->
+        <line x1="20" y1="138" x2="340" y2="138" stroke="${c.wire}" stroke-width="3" stroke-linecap="round"/>
+        <!-- Laser Source -->
+        <rect x="22" y="66" width="66" height="34" rx="8" fill="${c.housing}" stroke="${p.beamColor}" stroke-width="2"/>
+        <text x="55" y="87" text-anchor="middle" font-size="11" font-weight="800" fill="${c.text}">LASER</text>
+        <line x1="55" y1="100" x2="55" y2="138" stroke="${c.wire}" stroke-width="2"/>
+
+        <!-- Laser Beam to Slide -->
+        <line x1="88" y1="83" x2="134" y2="83" stroke="${p.beamColor}" stroke-width="2.6"/>
+
+        <!-- Lycopodium Slide -->
+        <rect x="134" y="54" width="8" height="58" rx="3" fill="${c.accent}44" stroke="${c.accent}" stroke-width="1.8"/>
+        <line x1="138" y1="112" x2="138" y2="138" stroke="${c.wire}" stroke-width="2"/>
+        <text x="138" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="${c.muted}">Slide (d)</text>
+
+        <!-- Diffracted Cone -->
+        <polygon points="142,83 ${screenX},${83 - spread} ${screenX},${83 + spread}" fill="${p.beamColor}28"/>
+        <line x1="142" y1="83" x2="${screenX}" y2="${83 - spread}" stroke="${p.beamColor}" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <line x1="142" y1="83" x2="${screenX}" y2="${83 + spread}" stroke="${p.beamColor}" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+        <!-- Screen -->
+        <rect x="${screenX}" y="38" width="7" height="90" rx="3" fill="${c.text}"/>
+        <line x1="${screenX + 3.5}" y1="128" x2="${screenX + 3.5}" y2="138" stroke="${c.wire}" stroke-width="2"/>
+        <text x="${(142 + screenX) / 2}" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="${c.accent}">D = ${p.D} cm</text>
+      `;
+    }
+
+    function drawBench() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = benchCanvas.clientWidth;
+      const h = benchCanvas.clientHeight;
+      if (w === 0 || h === 0) return;
+      benchCanvas.width = w * dpr;
+      benchCanvas.height = h * dpr;
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c = tc();
+      const p = getPhysics();
+      bCtx.clearRect(0, 0, w, h);
+
+      // Subtle dot grid
+      bCtx.fillStyle = c.grid;
+      for (let x = 16; x < w; x += 22) {
+        for (let y = 16; y < h; y += 22) {
+          bCtx.fillRect(x, y, 1.4, 1.4);
+        }
+      }
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxR = Math.min(w, h) * 0.42;
+      const pxPerCm = maxR / 11.5;
+
+      // Dark Airy Screen
+      bCtx.fillStyle = c.screenBg;
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      bCtx.fill();
+
+      // Concentric cm scale rings
+      bCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      bCtx.lineWidth = 1;
+      for (let cm = 2; cm <= 10; cm += 2) {
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, cm * pxPerCm, 0, Math.PI * 2);
+        bCtx.stroke();
+      }
+
+      // Clip diffraction rings inside screen
+      bCtx.save();
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      bCtx.clip();
+
+      [p.r3, p.r2, p.r1].forEach((rCm, idx) => {
+        const rPx = rCm * pxPerCm;
+        const alphaHex = Math.round((0.14 + idx * 0.11) * 255).toString(16).padStart(2, '0');
+        bCtx.fillStyle = p.beamColor + alphaHex;
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        bCtx.fill();
+
+        bCtx.strokeStyle = p.beamColor;
+        bCtx.lineWidth = idx === 2 ? 2.4 : 1.6;
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        bCtx.stroke();
+      });
+
+      // Central Airy bright spot
+      const coreR = Math.max(4.5, Math.min(12, p.r1 * pxPerCm * 0.24));
+      bCtx.fillStyle = '#FFFFFF';
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      bCtx.fill();
+
+      // Verify Mode: Diameter callout & horizontal caliper line across 1st dark ring
+      if (viewMode === 'verify') {
+        const r1Px = p.r1 * pxPerCm;
+        bCtx.strokeStyle = c.green;
+        bCtx.lineWidth = 1.6;
+        bCtx.setLineDash([4, 3]);
+        bCtx.beginPath();
+        bCtx.moveTo(cx - r1Px, cy);
+        bCtx.lineTo(cx + r1Px, cy);
+        bCtx.stroke();
+        bCtx.setLineDash([]);
+
+        bCtx.fillStyle = c.green;
+        bCtx.font = '800 11px -apple-system, sans-serif';
+        bCtx.textAlign = 'center';
+        bCtx.fillText(`2r₁ = ${(p.r1 * 2).toFixed(2)} cm`, cx, cy - Math.min(maxR - 14, r1Px + 8));
+      }
+      bCtx.restore();
+
+      // Outer Screen Rim
+      bCtx.strokeStyle = p.beamColor;
+      bCtx.lineWidth = 2.2;
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      bCtx.stroke();
+
+      // Scale bar bottom-left
+      const barLen = 5 * pxPerCm;
+      const bx = 18;
+      const by = h - 18;
+      bCtx.strokeStyle = c.muted;
+      bCtx.lineWidth = 2;
+      bCtx.beginPath();
+      bCtx.moveTo(bx, by); bCtx.lineTo(bx + barLen, by);
+      bCtx.moveTo(bx, by - 4); bCtx.lineTo(bx, by + 4);
+      bCtx.moveTo(bx + barLen, by - 4); bCtx.lineTo(bx + barLen, by + 4);
+      bCtx.stroke();
+      bCtx.fillStyle = c.text;
+      bCtx.font = '700 11px -apple-system, sans-serif';
+      bCtx.textAlign = 'left';
+      bCtx.fillText('5 cm scale', bx, by - 8);
+    }
+
+    function updateAll() {
+      const p = getPhysics();
+      document.getElementById('laserPill').innerText = `${p.lambdaNm.toFixed(1)} nm`;
+      document.getElementById('dVal').innerText = `${p.D.toFixed(0)} cm`;
+      document.getElementById('sizeVal').innerText = `${p.dMicrons.toFixed(1)} μm`;
+
+      document.getElementById('meterR1Val').innerText = `${p.r1.toFixed(2)} cm`;
+      document.getElementById('meterR1Bar').style.width = `${Math.min(100, (p.r1 / 9.5) * 100).toFixed(1)}%`;
+      document.getElementById('meterR1Sub').innerText = `2nd dark ring r₂ = ${p.r2.toFixed(2)} cm`;
+
+      document.getElementById('meterThetaVal').innerText = `${p.thetaDeg.toFixed(2)}°`;
+      document.getElementById('meterThetaBar').style.width = `${Math.min(100, (p.thetaDeg / 3.5) * 100).toFixed(1)}%`;
+      document.getElementById('meterThetaSub').innerText = `Screen distance D = ${p.D.toFixed(0)} cm`;
+
+      document.getElementById('teleLambda').innerText = `${p.lambdaNm.toFixed(1)} nm`;
+      document.getElementById('teleR1').innerText = `${p.r1.toFixed(2)} cm`;
+      document.getElementById('teleR2').innerText = `${p.r2.toFixed(2)} cm`;
+      document.getElementById('teleD').innerText = `${p.calcD.toFixed(1)} μm`;
+
+      renderSchematic();
+      drawBench();
+      drawGraph();
+    }
+
+    function recordObservation() {
+      const p = getPhysics();
+      observations.push({
+        lambdaNm: p.lambdaNm,
+        D: p.D,
+        r1: p.r1,
+        calcD: p.calcD,
+        color: p.beamColor
+      });
+      renderTable();
+      drawGraph();
+    }
+
+    function deleteObservation(idx) {
+      observations.splice(idx, 1);
+      renderTable();
+      drawGraph();
+    }
+
+    function clearTable() {
+      observations = [];
+      renderTable();
+      drawGraph();
+    }
+
+    function renderTable() {
+      document.getElementById('obsCount').innerText = observations.length;
+      const tbody = document.getElementById('obsTableBody');
+      tbody.innerHTML = observations.map((o, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${o.lambdaNm.toFixed(1)}</td>
+          <td>${o.D.toFixed(0)}</td>
+          <td>${o.r1.toFixed(2)}</td>
+          <td>${o.calcD.toFixed(1)}</td>
+          <td><button class="del-btn" onclick="deleteObservation(${i})">×</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function drawGraph() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = graphCanvas.clientWidth;
+      const h = graphCanvas.clientHeight;
+      if (w === 0 || h === 0) return;
+      graphCanvas.width = w * dpr;
+      graphCanvas.height = h * dpr;
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c = tc();
+      const p = getPhysics();
+      gCtx.clearRect(0, 0, w, h);
+
+      const pad = { l: 42, r: 16, t: 16, b: 28 };
+      const gw = w - pad.l - pad.r;
+      const gh = h - pad.t - pad.b;
+
+      const minD = 50, maxD = 190;
+      const minR = 0, maxR = 9.5;
+      const toX = d => pad.l + ((d - minD) / (maxD - minD)) * gw;
+      const toY = r => pad.t + gh - ((r - minR) / (maxR - minR)) * gh;
+
+      gCtx.strokeStyle = c.grid;
+      gCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const rv = (i / 4) * maxR;
+        const y = toY(rv);
+        gCtx.beginPath(); gCtx.moveTo(pad.l, y); gCtx.lineTo(w - pad.r, y); gCtx.stroke();
+        gCtx.fillStyle = c.muted;
+        gCtx.font = '600 10px -apple-system, sans-serif';
+        gCtx.textAlign = 'right';
+        gCtx.fillText(rv.toFixed(1), pad.l - 6, y + 3);
+      }
+
+      gCtx.fillStyle = c.muted;
+      gCtx.font = '700 10.5px -apple-system, sans-serif';
+      gCtx.textAlign = 'center';
+      gCtx.fillText('Distance D (cm)', pad.l + gw / 2, h - 7);
+      gCtx.save();
+      gCtx.translate(12, pad.t + gh / 2);
+      gCtx.rotate(-Math.PI / 2);
+      gCtx.fillText('r₁ (cm)', 0, 0);
+      gCtx.restore();
+
+      // Theoretical line r1 = 1.22 * lambda * D / d
+      const lambdaCm = p.lambdaNm * 1e-7;
+      const dCm = p.dMicrons * 1e-4;
+      const rAtMin = (1.22 * lambdaCm * minD) / dCm;
+      const rAtMax = (1.22 * lambdaCm * maxD) / dCm;
+      gCtx.strokeStyle = p.beamColor;
+      gCtx.lineWidth = 2.2;
+      gCtx.beginPath();
+      gCtx.moveTo(toX(minD), toY(rAtMin));
+      gCtx.lineTo(toX(maxD), toY(rAtMax));
+      gCtx.stroke();
+
+      // Live current marker
+      gCtx.fillStyle = p.beamColor;
+      gCtx.beginPath();
+      gCtx.arc(toX(p.D), toY(p.r1), 4.5, 0, Math.PI * 2);
+      gCtx.fill();
+
+      // Recorded observation markers
+      observations.forEach(o => {
+        gCtx.fillStyle = o.color;
+        gCtx.beginPath();
+        gCtx.arc(toX(o.D), toY(o.r1), 5.2, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.strokeStyle = '#FFFFFF';
+        gCtx.lineWidth = 1.8;
+        gCtx.stroke();
+      });
+    }
+
+    function initBenchDrag() {
+      let dragging = false;
+      const updateFromPtr = (e) => {
+        const rect = benchCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const nextD = Math.round((60 + frac * 120) / 5) * 5;
+        dSlider.value = nextD;
+        updateAll();
+      };
+      benchCanvas.addEventListener('mousedown', (e) => { dragging = true; updateFromPtr(e); });
+      window.addEventListener('mousemove', (e) => { if (dragging) updateFromPtr(e); });
+      window.addEventListener('mouseup', () => dragging = false);
+      benchCanvas.addEventListener('touchstart', (e) => { dragging = true; updateFromPtr(e); }, { passive: true });
+      benchCanvas.addEventListener('touchmove', (e) => { if (dragging) updateFromPtr(e); }, { passive: true });
+      benchCanvas.addEventListener('touchend', () => dragging = false);
+    }
+
+    function syncAllPills() {
+      movePill('modePill', document.querySelector('.mode-btn.active'));
+      movePill('subtabPill', document.querySelector('.subtab.active'));
+    }
+
+    laserSel.addEventListener('change', updateAll);
+    dSlider.addEventListener('input', updateAll);
+    sizeSlider.addEventListener('input', updateAll);
+
+    window.addEventListener('load', () => {
+      initBenchDrag();
+      renderSchematic();
+      updateAll();
+      syncAllPills();
+    });
+    window.addEventListener('resize', () => {
+      drawBench();
+      drawGraph();
+      syncAllPills();
+    });
+  </script>
+</body>
+</html>

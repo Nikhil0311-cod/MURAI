@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calibration of Voltmeter using Potentiometer</title>
+<style>
+  :root {
+    --bg: #F3F4F6;
+    --card: #FFFFFF;
+    --panel: #F3F4F6;
+    --track: #E5E7EB;
+    --btn-fill: #F3F4F6;
+    --btn-fill-text: #111827;
+    --border: rgba(0, 0, 0, 0.06);
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    --accent: #2563EB;
+    --accent-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --green: #10B981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --red: #EF4444;
+    --red-soft: rgba(239, 68, 68, 0.12);
+    --copper: #C26A1B;
+    --text: #111827;
+    --muted: #6B7280;
+    --meter-face: #F9FAFB;
+    --board-bg: #EFECE6;
+  }
+  body.dark {
+    --bg: #0B0C0E;
+    --card: #1B1D22;
+    --panel: #131418;
+    --track: #131418;
+    --btn-fill: #23262E;
+    --btn-fill-text: #ECEEF2;
+    --border: rgba(255, 255, 255, 0.07);
+    --shadow: none;
+    --accent: #3B82F6;
+    --accent-shadow: 0 2px 10px rgba(59, 130, 246, 0.30);
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --green: #34D399;
+    --green-soft: rgba(52, 211, 153, 0.16);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.16);
+    --copper: #D97706;
+    --text: #ECEEF2;
+    --muted: #9CA3AF;
+    --meter-face: #131418;
+    --board-bg: #131418;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    padding: 14px;
+    gap: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .left-col {
+    flex: 1.38;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .card-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+
+  /* Filled Circuit Schematic */
+  .circuit-card { flex-shrink: 0; padding: 12px 16px; }
+  .circuit-box {
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 6px 8px;
+  }
+  .circuit-svg { width: 100%; height: 92px; display: block; }
+
+  /* Dual Instrument Deck */
+  .instruments-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .meter-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .meter-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .meter-name { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+  .status-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--track);
+    color: var(--muted);
+  }
+  .status-badge.null { background: var(--green-soft); color: var(--green); }
+  .status-badge.active { background: var(--accent-soft); color: var(--accent); }
+
+  .meter-face {
+    width: 100%;
+    background: var(--meter-face);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 10px 4px;
+  }
+  .meter-svg { width: 100%; height: 74px; display: block; }
+  .needle-anim { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); }
+  .meter-digital {
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+
+  /* 10-Wire Potentiometer Board */
+  .board-card {
+    flex: 1;
+    min-height: 0;
+    justify-content: space-between;
+  }
+  .wire-wrap {
+    flex: 1;
+    min-height: 88px;
+    background: var(--board-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+  canvas.wire-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+
+  .jockey-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+  .jockey-read {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    min-width: 78px;
+    text-align: center;
+  }
+  input[type=range] { flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer; }
+  .step-group { display: flex; gap: 6px; }
+  .btn-step {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: none;
+    background: var(--btn-fill);
+    color: var(--btn-fill-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .btn-step:active { transform: scale(0.94); }
+
+  /* Right Column */
+  .right-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 305px;
+  }
+
+  /* Apple Segmented Control */
+  .mode-switch {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    background: var(--track);
+    border-radius: 999px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .seg-pill {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .mode-switch .seg-pill { height: 38px; }
+  .mode-btn {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    height: 38px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .mode-btn.active {
+    color: var(--text);
+  }
+
+  .toast-bar {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .toast-bar.ok { background: var(--green-soft); color: var(--green); box-shadow: none; }
+  .toast-bar.err { background: var(--red-soft); color: var(--red); box-shadow: none; }
+
+  /* Telemetry 2x2 Grid */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .tele-cell {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 10px 14px;
+  }
+  .tele-k { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .tele-v { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; letter-spacing: -0.3px; }
+
+  /* Filled Action Buttons */
+  .action-row { display: flex; gap: 10px; flex-shrink: 0; }
+  .btn-primary {
+    flex: 2;
+    height: 46px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--accent-shadow);
+    letter-spacing: -0.2px;
+    transition: transform 0.1s;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-sec {
+    flex: 1;
+    height: 46px;
+    border: none;
+    border-radius: 999px;
+    background: var(--btn-fill);
+    color: var(--btn-fill-text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .btn-sec:active { transform: scale(0.97); }
+  .btn-danger {
+    flex: 0.9;
+    height: 46px;
+    border: none;
+    border-radius: 999px;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .btn-danger:active { transform: scale(0.97); }
+
+  /* Analytics Card */
+  .analytics-card {
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+  }
+  .subtabs {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    background: var(--track);
+    padding: 4px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .subtabs .seg-pill { height: 32px; }
+  .subtab {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    height: 32px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .subtab.active {
+    color: var(--text);
+  }
+  .panel-body {
+    flex: 1;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+  }
+  .panel-body.active { display: flex; }
+
+  .graph-wrap {
+    flex: 1;
+    min-height: 0;
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 8px;
+  }
+  canvas.graph-canvas { width: 100%; height: 100%; display: block; }
+
+  .table-wrap {
+    flex: 1;
+    overflow-y: auto;
+    border-radius: 14px;
+    background: var(--panel);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; }
+  th { position: sticky; top: 0; background: var(--track); color: var(--muted); padding: 8px 6px; font-weight: 700; }
+  td { padding: 7px 6px; border-top: 1px solid var(--border); color: var(--text); }
+  .del-btn { background: var(--red-soft); border: none; color: var(--red); border-radius: 999px; font-weight: 700; cursor: pointer; padding: 3px 8px; font-size: 11px; }
+
+  .viva-box {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .viva-box strong { color: var(--text); }
+  .formula-code {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  @media (max-width: 820px), (orientation: portrait) {
+    html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+    body { flex-direction: column; padding: 10px; gap: 10px; }
+    .left-col, .right-col { flex: none; width: 100%; min-width: 0; }
+    .top-row { flex-direction: column; height: auto; min-height: 0; }
+    .board-card { min-height: 260px; }
+    .analytics-card { min-height: 310px; }
+    .board-controls { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- LEFT WORKSTATION -->
+  <div class="left-col">
+    <div class="card circuit-card">
+      <div class="card-head">
+        <span class="card-label" id="circuitTitle">Part 1 · Standardization (Daniell Cell)</span>
+        <span class="pill" id="circuitBadge">Find Null Point</span>
+      </div>
+      <div class="circuit-box">
+        <svg id="schematicSvg" class="circuit-svg" viewBox="0 0 560 92"></svg>
+      </div>
+    </div>
+
+    <div class="instruments-row">
+      <div class="meter-card">
+        <div class="meter-top">
+          <span class="meter-name">Galvanometer (G)</span>
+          <span class="status-badge" id="galvoBadge">Active</span>
+        </div>
+        <div class="meter-face">
+          <svg class="meter-svg" viewBox="-62 -14 124 72">
+            <!-- Filled Dial Arc -->
+            <path d="M -52 42 A 52 52 0 0 1 52 42 L 0 42 Z" fill="rgba(0,113,227,0.06)"/>
+            <path d="M -52 42 A 52 52 0 0 1 52 42" fill="none" stroke="rgba(142,142,147,0.35)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M -7 -9.5 A 52 52 0 0 1 7 -9.5" fill="none" stroke="#34C759" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+            <line x1="0" y1="42" x2="0" y2="50" stroke="#34C759" stroke-width="2"/>
+            <line x1="-26" y1="42" x2="-22" y2="49" stroke="#8E8E93" stroke-width="1.5"/>
+            <line x1="26" y1="42" x2="22" y2="49" stroke="#8E8E93" stroke-width="1.5"/>
+            <line x1="-52" y1="42" x2="-46" y2="47" stroke="#FF3B30" stroke-width="2"/>
+            <line x1="52" y1="42" x2="46" y2="47" stroke="#FF3B30" stroke-width="2"/>
+            <text x="0" y="57" fill="#28A745" font-size="7.5" text-anchor="middle" font-weight="700">0 Null</text>
+            <text x="-46" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">-30</text>
+            <text x="46" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">+30</text>
+            <g id="galvoNeedleGroup" class="needle-anim" transform="rotate(0, 0, 42)">
+              <line x1="0" y1="42" x2="0" y2="-6" stroke="#FF3B30" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="0" cy="42" r="5" fill="#FF3B30"/>
+              <circle cx="0" cy="42" r="2.2" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        <div class="meter-digital" id="galvoReadout">0.0 div</div>
+      </div>
+
+      <div class="meter-card">
+        <div class="meter-top">
+          <span class="meter-name">DC Voltmeter (0–1.0 V)</span>
+          <span class="status-badge" id="voltBadge">Standby</span>
+        </div>
+        <div class="meter-face">
+          <svg class="meter-svg" viewBox="-62 -14 124 72">
+            <!-- Filled Dial Arc -->
+            <path d="M -52 42 A 52 52 0 0 1 52 42 L 0 42 Z" fill="rgba(0,113,227,0.06)"/>
+            <path d="M -52 42 A 52 52 0 0 1 52 42" fill="none" stroke="rgba(142,142,147,0.35)" stroke-width="5" stroke-linecap="round"/>
+            <line x1="-52" y1="42" x2="-46" y2="47" stroke="#0071E3" stroke-width="2"/>
+            <line x1="-26" y1="42" x2="-22" y2="49" stroke="#8E8E93" stroke-width="1.5"/>
+            <line x1="0" y1="42" x2="0" y2="50" stroke="#8E8E93" stroke-width="2"/>
+            <line x1="26" y1="42" x2="22" y2="49" stroke="#8E8E93" stroke-width="1.5"/>
+            <line x1="52" y1="42" x2="46" y2="47" stroke="#FF3B30" stroke-width="2"/>
+            <text x="-48" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">0.0</text>
+            <text x="0" y="57" fill="#8E8E93" font-size="7" text-anchor="middle">0.5</text>
+            <text x="48" y="56" fill="#8E8E93" font-size="7" text-anchor="middle">1.0 V</text>
+            <g id="voltNeedleGroup" class="needle-anim" transform="rotate(-50, 0, 42)">
+              <line x1="0" y1="42" x2="0" y2="-6" stroke="#0071E3" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="0" cy="42" r="5" fill="#0071E3"/>
+              <circle cx="0" cy="42" r="2.2" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        <div class="meter-digital" id="voltReadout">Standby</div>
+      </div>
+    </div>
+
+    <div class="card board-card">
+      <div class="card-head">
+        <span class="card-label">10-Meter Potentiometer Board</span>
+        <span class="pill green" id="wireSegmentBadge">Wire 4 (300–400 cm)</span>
+      </div>
+      <div class="wire-wrap">
+        <canvas id="potCanvas" class="wire-canvas"></canvas>
+      </div>
+      <div class="jockey-controls">
+        <span class="jockey-read" id="jockeyText">320.0 cm</span>
+        <input type="range" id="jockeySlider" min="0" max="1000" step="0.5" value="320">
+        <div class="step-group">
+          <button class="btn-step" onclick="nudgeJockey(-5)">−5</button>
+          <button class="btn-step" onclick="nudgeJockey(-0.5)">−0.5</button>
+          <button class="btn-step" onclick="nudgeJockey(0.5)">+0.5</button>
+          <button class="btn-step" onclick="nudgeJockey(5)">+5</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT CONTROLS & ANALYTICS -->
+  <div class="right-col">
+    <div class="mode-switch">
+      <div class="seg-pill" id="modePill"></div>
+      <button class="mode-btn active" id="tabPart1Btn" onclick="switchMode(1)">1. Standardize</button>
+      <button class="mode-btn" id="tabPart2Btn" onclick="switchMode(2)">2. Calibrate</button>
+    </div>
+
+    <div id="statusBanner" class="toast-bar">
+      Slide the jockey near 540 cm until the galvanometer reads 0.0 div.
+    </div>
+
+    <div class="telemetry-grid">
+      <div class="tele-cell">
+        <div class="tele-k">Jockey Length (l)</div>
+        <div class="tele-v" id="dispL">3.200 m</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Standard Length (l₀)</div>
+        <div class="tele-v" id="dispL0">—</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">True Potential (V')</div>
+        <div class="tele-v" id="dispVprime">—</div>
+      </div>
+      <div class="tele-cell">
+        <div class="tele-k">Correction (V' − V)</div>
+        <div class="tele-v" id="dispCorr">—</div>
+      </div>
+    </div>
+
+    <div class="action-row" id="part1Actions">
+      <button class="btn-primary" onclick="standardizePotentiometer()">Lock Null Point (l₀)</button>
+      <button class="btn-sec" onclick="seekNull()">Find Null</button>
+    </div>
+
+    <div class="action-row" id="part2Actions" style="display:none;">
+      <button class="btn-primary" onclick="recordObservation()">Record Reading</button>
+      <button class="btn-sec" onclick="setPresetVolts()">+0.1 V</button>
+      <button class="btn-danger" onclick="clearTable()">Reset</button>
+    </div>
+
+    <div class="card analytics-card">
+      <div class="subtabs">
+        <div class="seg-pill" id="subtabPill"></div>
+        <button class="subtab active" onclick="switchSubTab('graph', this)">Calibration Curve</button>
+        <button class="subtab" onclick="switchSubTab('table', this)">Table (<span id="obsCount">0</span>)</button>
+        <button class="subtab" onclick="switchSubTab('viva', this)">Notes</button>
+      </div>
+
+      <div id="panel-graph" class="panel-body active">
+        <div class="graph-wrap">
+          <canvas id="graphCanvas" class="graph-canvas"></canvas>
+        </div>
+      </div>
+
+      <div id="panel-table" class="panel-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>V (V)</th><th>l (m)</th><th>V' (V)</th><th>ΔV (V)</th><th></th></tr>
+            </thead>
+            <tbody id="obsTableBody">
+              <tr><td colspan="6" style="color:var(--muted); padding:16px;">No readings recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-viva" class="panel-body">
+        <div class="viva-box">
+          <div class="formula-code">k = 1.08 V / l₀ &nbsp;·&nbsp; V' = k · l &nbsp;·&nbsp; ΔV = V' − V</div>
+          <div><strong>1. Standardization:</strong> Balance the Daniell cell (1.08 V) on the potentiometer wire to lock null length <em>l₀</em> (≈ 5.400 m).</div>
+          <div><strong>2. Calibration:</strong> Step the voltmeter from 0.1 V to 1.0 V and record each reading to plot the correction curve ΔV vs. V.</div>
+          <div><strong>Key Principle:</strong> At the balance point, a potentiometer draws zero current, acting as an ideal infinite-impedance voltmeter.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const isDark = new URLSearchParams(window.location.search).get('theme') === 'dark';
+    if (isDark) document.body.classList.add('dark');
+
+    const TOTAL_WIRE_LENGTH = 1000, E_DANIELL = 1.08, DRIVER_EMF = 2.0, TRUE_L0_CM = 540.0;
+    let currentMode = 1, jockeyPosCm = 320.0, l0StandardizedCm = null, observations = [];
+
+    function tc() {
+      return isDark
+        ? { accent: '#0A84FF', accentFill: 'rgba(10,132,255,0.22)', green: '#30D158', greenFill: 'rgba(48,209,88,0.22)', red: '#FF453A', text: '#F5F5F7', muted: '#98989D', wire: '#48484A', copper: '#D97706', grid: 'rgba(255,255,255,0.08)', nodeBg: '#2C2C2E' }
+        : { accent: '#0071E3', accentFill: 'rgba(0,113,227,0.14)', green: '#28A745', greenFill: 'rgba(52,199,89,0.16)', red: '#FF3B30', text: '#1D1D1F', muted: '#6E6E73', wire: '#C7C7CC', copper: '#C26A1B', grid: 'rgba(0,0,0,0.07)', nodeBg: '#FFFFFF' };
+    }
+
+    function getVoltmeterError(v) {
+      if (v <= 0) return 0;
+      return 0.035 * Math.sin(v * 6.28) - 0.02 * Math.cos(v * 3.14 + 0.4);
+    }
+
+    function movePill(pillId, btnEl) {
+      const pill = document.getElementById(pillId);
+      if (!pill || !btnEl) return;
+      pill.style.width = btnEl.offsetWidth + 'px';
+      pill.style.transform = `translateX(${btnEl.offsetLeft}px)`;
+    }
+
+    function switchSubTab(name, btn) {
+      document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-body').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      movePill('subtabPill', btn);
+      document.getElementById('panel-' + name).classList.add('active');
+      if (name === 'graph') setTimeout(drawCalibrationGraph, 30);
+    }
+
+    function setBanner(msg, type = '') {
+      const b = document.getElementById('statusBanner');
+      b.innerText = msg;
+      b.className = 'toast-bar' + (type ? ' ' + type : '');
+    }
+
+    function switchMode(mode) {
+      if (mode === 2 && !l0StandardizedCm) {
+        setBanner('Standardize Part 1 and lock l₀ before calibrating.', 'err');
+        return;
+      }
+      currentMode = mode;
+      const b1 = document.getElementById('tabPart1Btn');
+      const b2 = document.getElementById('tabPart2Btn');
+      b1.classList.toggle('active', mode === 1);
+      b2.classList.toggle('active', mode === 2);
+      movePill('modePill', mode === 1 ? b1 : b2);
+      document.getElementById('part1Actions').style.display = mode === 1 ? 'flex' : 'none';
+      document.getElementById('part2Actions').style.display = mode === 2 ? 'flex' : 'none';
+
+      if (mode === 1) {
+        document.getElementById('circuitTitle').innerText = 'Part 1 · Standardization (Daniell Cell)';
+        document.getElementById('circuitBadge').innerText = 'Find Null Point';
+        setBanner('Slide the jockey near 540 cm until the galvanometer reads 0.0 div.');
+      } else {
+        document.getElementById('circuitTitle').innerText = 'Part 2 · Voltmeter Calibration';
+        document.getElementById('circuitBadge').innerText = 'l₀ = ' + (l0StandardizedCm / 100).toFixed(3) + ' m';
+        setBanner('Step the voltmeter to 0.1 V, 0.2 V … 1.0 V and tap Record Reading.');
+      }
+      renderSchematic();
+      updateSimulation();
+    }
+
+    function renderSchematic() {
+      const svg = document.getElementById('schematicSvg');
+      const c = tc();
+      const p1Col = currentMode === 1 ? c.accent : c.muted;
+      const p2Col = currentMode === 2 ? c.green : c.muted;
+      const p1Op = currentMode === 1 ? '1' : '0.32';
+      const p2Op = currentMode === 2 ? '1' : '0.32';
+
+      svg.innerHTML = `
+        <line x1="56" y1="18" x2="164" y2="18" stroke="${c.muted}" stroke-width="2"/>
+        <!-- Filled 2V Accumulator -->
+        <rect x="164" y="8" width="32" height="20" rx="6" fill="${c.accentFill}" stroke="${c.accent}" stroke-width="1.6"/>
+        <text x="180" y="21" fill="${c.accent}" font-size="9.5" text-anchor="middle" font-weight="700">2V</text>
+        <line x1="196" y1="18" x2="308" y2="18" stroke="${c.muted}" stroke-width="2"/>
+        <!-- Filled Rheostat -->
+        <rect x="308" y="10" width="56" height="16" rx="5" fill="${c.nodeBg}" stroke="${c.muted}" stroke-width="1.6"/>
+        <text x="336" y="21" fill="${c.text}" font-size="9" text-anchor="middle" font-weight="700">Rh</text>
+        <line x1="364" y1="18" x2="504" y2="18" stroke="${c.muted}" stroke-width="2"/>
+        <line x1="56" y1="18" x2="56" y2="44" stroke="${c.muted}" stroke-width="2"/>
+        <line x1="504" y1="18" x2="504" y2="44" stroke="${c.muted}" stroke-width="2"/>
+
+        <!-- Filled Potentiometer Wire AB -->
+        <rect x="56" y="41.5" width="448" height="5" rx="2.5" fill="${c.copper}"/>
+        <circle cx="56" cy="44" r="5" fill="${c.accent}"/><text x="41" y="48" fill="${c.text}" font-size="10.5" font-weight="700">A</text>
+        <circle cx="504" cy="44" r="5" fill="${c.accent}"/><text x="514" y="48" fill="${c.text}" font-size="10.5" font-weight="700">B</text>
+
+        <!-- Jockey -->
+        <line x1="300" y1="58" x2="300" y2="47" stroke="${c.accent}" stroke-width="2.2"/>
+        <polygon points="295,50 305,50 300,44" fill="${c.accent}"/>
+        <rect x="307" y="47" width="14" height="14" rx="4" fill="${c.accentFill}"/>
+        <text x="314" y="57" fill="${c.accent}" font-size="9" text-anchor="middle" font-weight="700">J</text>
+
+        <!-- Part 1 Branch -->
+        <g opacity="${p1Op}">
+          <path d="M 56 44 L 56 76 L 132 76" fill="none" stroke="${p1Col}" stroke-width="2"/>
+          <rect x="132" y="66" width="60" height="20" rx="6" fill="${currentMode === 1 ? c.accentFill : c.nodeBg}" stroke="${p1Col}" stroke-width="1.6"/>
+          <text x="162" y="79" fill="${p1Col}" font-size="9" text-anchor="middle" font-weight="700">E₀ 1.08V</text>
+          <path d="M 192 76 L 236 76" fill="none" stroke="${p1Col}" stroke-width="2"/>
+          <circle cx="248" cy="76" r="11" fill="${currentMode === 1 ? c.accentFill : c.nodeBg}" stroke="${p1Col}" stroke-width="1.8"/>
+          <text x="248" y="79" fill="${p1Col}" font-size="10" text-anchor="middle" font-weight="700">G</text>
+          <path d="M 259 76 L 300 76 L 300 58" fill="none" stroke="${p1Col}" stroke-width="2"/>
+        </g>
+
+        <!-- Part 2 Branch -->
+        <g opacity="${p2Op}">
+          <path d="M 56 44 L 56 76 L 340 76" fill="none" stroke="${p2Col}" stroke-width="1.6" stroke-dasharray="4,3"/>
+          <circle cx="400" cy="76" r="11" fill="${currentMode === 2 ? c.greenFill : c.nodeBg}" stroke="${p2Col}" stroke-width="1.8"/>
+          <text x="400" y="79" fill="${p2Col}" font-size="10" text-anchor="middle" font-weight="700">V</text>
+          <path d="M 389 76 L 300 76 L 300 58" fill="none" stroke="${p2Col}" stroke-width="2"/>
+          <path d="M 411 76 L 504 76 L 504 44" fill="none" stroke="${p2Col}" stroke-width="1.6" stroke-dasharray="4,3"/>
+        </g>
+      `;
+    }
+
+    const jockeySlider = document.getElementById('jockeySlider');
+    jockeySlider.addEventListener('input', (e) => { jockeyPosCm = parseFloat(e.target.value); updateSimulation(); });
+
+    function nudgeJockey(delta) {
+      jockeyPosCm = Math.max(0, Math.min(TOTAL_WIRE_LENGTH, jockeyPosCm + delta));
+      jockeySlider.value = jockeyPosCm;
+      updateSimulation();
+    }
+
+    function seekNull() { jockeyPosCm = TRUE_L0_CM; jockeySlider.value = jockeyPosCm; updateSimulation(); }
+
+    function updateSimulation() {
+      const l_m = jockeyPosCm / 100.0;
+      document.getElementById('jockeyText').innerText = jockeyPosCm.toFixed(1) + ' cm';
+      document.getElementById('dispL').innerText = l_m.toFixed(3) + ' m';
+
+      const wireNum = Math.min(10, Math.floor(jockeyPosCm / 100) + 1);
+      document.getElementById('wireSegmentBadge').innerText = `Wire ${wireNum} (${(wireNum - 1) * 100}–${wireNum * 100} cm)`;
+
+      const actualV_wire = (jockeyPosCm / TOTAL_WIRE_LENGTH) * DRIVER_EMF;
+      const galvoBadge = document.getElementById('galvoBadge');
+      const voltBadge = document.getElementById('voltBadge');
+
+      if (currentMode === 1) {
+        const vDiff = actualV_wire - E_DANIELL;
+        const defl = Math.max(-30, Math.min(30, (vDiff / 0.15) * 30.0));
+        const angle = (defl / 30.0) * 50.0;
+        document.getElementById('galvoNeedleGroup').setAttribute('transform', `rotate(${angle.toFixed(2)}, 0, 42)`);
+
+        if (Math.abs(defl) < 0.25) {
+          document.getElementById('galvoReadout').innerText = '0.0 div · Null';
+          document.getElementById('galvoReadout').style.color = 'var(--green)';
+          document.getElementById('galvoReadout').style.background = 'var(--green-soft)';
+          galvoBadge.innerText = 'Null Balanced';
+          galvoBadge.className = 'status-badge null';
+        } else {
+          document.getElementById('galvoReadout').innerText = `${defl > 0 ? '+' : ''}${defl.toFixed(1)} div`;
+          document.getElementById('galvoReadout').style.color = 'var(--text)';
+          document.getElementById('galvoReadout').style.background = 'var(--panel)';
+          galvoBadge.innerText = 'Deflecting';
+          galvoBadge.className = 'status-badge active';
+        }
+
+        document.getElementById('voltNeedleGroup').setAttribute('transform', 'rotate(-50, 0, 42)');
+        document.getElementById('voltReadout').innerText = 'Standby';
+        document.getElementById('voltReadout').style.color = 'var(--muted)';
+        document.getElementById('voltReadout').style.background = 'var(--panel)';
+        voltBadge.innerText = 'Standby';
+        voltBadge.className = 'status-badge';
+        document.getElementById('dispVprime').innerText = '—';
+        document.getElementById('dispCorr').innerText = '—';
+      } else {
+        document.getElementById('galvoNeedleGroup').setAttribute('transform', 'rotate(0, 0, 42)');
+        document.getElementById('galvoReadout').innerText = 'Bypassed';
+        document.getElementById('galvoReadout').style.color = 'var(--muted)';
+        document.getElementById('galvoReadout').style.background = 'var(--panel)';
+        galvoBadge.innerText = 'Bypassed';
+        galvoBadge.className = 'status-badge';
+
+        const l0_m = l0StandardizedCm / 100.0;
+        const v_prime = (E_DANIELL / l0_m) * l_m;
+        const v_reading = Math.max(0, Math.min(1.05, actualV_wire - getVoltmeterError(actualV_wire)));
+        const vAngle = Math.max(-50, Math.min(55, -50 + (v_reading / 1.0) * 100.0));
+
+        document.getElementById('voltNeedleGroup').setAttribute('transform', `rotate(${vAngle.toFixed(2)}, 0, 42)`);
+        document.getElementById('voltReadout').innerText = `${v_reading.toFixed(3)} V`;
+        document.getElementById('voltReadout').style.color = 'var(--accent)';
+        document.getElementById('voltReadout').style.background = 'var(--accent-soft)';
+        voltBadge.innerText = 'Measuring';
+        voltBadge.className = 'status-badge active';
+
+        const corr = v_prime - v_reading;
+        document.getElementById('dispVprime').innerText = v_prime.toFixed(3) + ' V';
+        document.getElementById('dispCorr').innerText = (corr >= 0 ? '+' : '') + corr.toFixed(3) + ' V';
+      }
+
+      drawPotBoard();
+    }
+
+    function standardizePotentiometer() {
+      if (Math.abs(jockeyPosCm - TRUE_L0_CM) > 2.0) {
+        setBanner(`Galvanometer not at null (${document.getElementById('galvoReadout').innerText}). Slide near 540 cm.`, 'err');
+        return;
+      }
+      l0StandardizedCm = jockeyPosCm;
+      const l0_m = (l0StandardizedCm / 100.0).toFixed(3);
+      document.getElementById('dispL0').innerText = l0_m + ' m';
+      setBanner(`Standardized at l₀ = ${l0_m} m. Switching to Calibration…`, 'ok');
+      setTimeout(() => switchMode(2), 550);
+    }
+
+    function recordObservation() {
+      if (!l0StandardizedCm) return;
+      const l_m = jockeyPosCm / 100.0, l0_m = l0StandardizedCm / 100.0;
+      const actualV_wire = (jockeyPosCm / TOTAL_WIRE_LENGTH) * DRIVER_EMF;
+      const v_reading = Math.max(0, actualV_wire - getVoltmeterError(actualV_wire));
+      const v_prime = (E_DANIELL / l0_m) * l_m;
+      const corr = v_prime - v_reading;
+
+      observations.push({
+        sNo: observations.length + 1,
+        v: parseFloat(v_reading.toFixed(3)),
+        l: parseFloat(l_m.toFixed(3)),
+        vPrime: parseFloat(v_prime.toFixed(3)),
+        corr: parseFloat(corr.toFixed(3))
+      });
+      observations.sort((a, b) => a.v - b.v);
+      observations.forEach((r, i) => r.sNo = i + 1);
+
+      document.getElementById('obsCount').innerText = observations.length;
+      renderTable();
+      drawCalibrationGraph();
+      setBanner(`Recorded V = ${v_reading.toFixed(2)} V · ΔV = ${(corr >= 0 ? '+' : '') + corr.toFixed(3)} V`, 'ok');
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('obsTableBody');
+      if (observations.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted); padding:16px;">No readings recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = observations.map((obs, idx) => `
+        <tr>
+          <td>${obs.sNo}</td>
+          <td><strong>${obs.v.toFixed(2)}</strong></td>
+          <td>${obs.l.toFixed(3)}</td>
+          <td>${obs.vPrime.toFixed(3)}</td>
+          <td style="color:${obs.corr >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:700;">${(obs.corr >= 0 ? '+' : '') + obs.corr.toFixed(3)}</td>
+          <td><button class="del-btn" onclick="deleteRow(${idx})">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRow(idx) {
+      observations.splice(idx, 1);
+      observations.forEach((r, i) => r.sNo = i + 1);
+      document.getElementById('obsCount').innerText = observations.length;
+      renderTable(); drawCalibrationGraph();
+    }
+
+    function clearTable() {
+      observations = [];
+      document.getElementById('obsCount').innerText = '0';
+      renderTable(); drawCalibrationGraph();
+      setBanner('Observations cleared.');
+    }
+
+    function setPresetVolts() {
+      let nextTarget = 0.1;
+      if (observations.length > 0) {
+        const maxV = Math.max(...observations.map(o => o.v));
+        nextTarget = Math.min(1.0, Math.round((maxV + 0.1) * 10) / 10);
+      }
+      let targetCm = (nextTarget / DRIVER_EMF) * TOTAL_WIRE_LENGTH;
+      for (let i = 0; i < 6; i++) {
+        const av = (targetCm / TOTAL_WIRE_LENGTH) * DRIVER_EMF;
+        const vr = av - getVoltmeterError(av);
+        targetCm += ((nextTarget - vr) / DRIVER_EMF) * TOTAL_WIRE_LENGTH;
+      }
+      jockeyPosCm = Math.max(0, Math.min(TOTAL_WIRE_LENGTH, targetCm));
+      jockeySlider.value = jockeyPosCm;
+      updateSimulation();
+    }
+
+    const potCanvas = document.getElementById('potCanvas'), pCtx = potCanvas.getContext('2d');
+    function initCanvasEvents() {
+      let dragging = false;
+      function updateFromPtr(e) {
+        const rect = potCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = clientX - rect.left, y = clientY - rect.top;
+        const padX = 28, padY = 12, wireW = rect.width - padX * 2, wireH = rect.height - padY * 2;
+        let wireIdx = Math.max(0, Math.min(9, Math.round(((y - padY) / wireH) * 9)));
+        let frac = Math.max(0, Math.min(1, (x - padX) / wireW));
+        if (wireIdx % 2 === 1) frac = 1.0 - frac;
+        jockeyPosCm = parseFloat((wireIdx * 100 + frac * 100).toFixed(1));
+        jockeySlider.value = jockeyPosCm;
+        updateSimulation();
+      }
+      potCanvas.addEventListener('mousedown', (e) => { dragging = true; updateFromPtr(e); });
+      window.addEventListener('mousemove', (e) => { if (dragging) updateFromPtr(e); });
+      window.addEventListener('mouseup', () => dragging = false);
+      potCanvas.addEventListener('touchstart', (e) => { dragging = true; updateFromPtr(e); e.preventDefault(); }, { passive: false });
+      potCanvas.addEventListener('touchmove', (e) => { if (dragging) updateFromPtr(e); e.preventDefault(); }, { passive: false });
+      potCanvas.addEventListener('touchend', () => dragging = false);
+    }
+
+    function drawPotBoard() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = potCanvas.clientWidth, h = potCanvas.clientHeight;
+      if (!w || !h) return;
+      potCanvas.width = Math.floor(w * dpr); potCanvas.height = Math.floor(h * dpr);
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pCtx.clearRect(0, 0, w, h);
+
+      const c = tc();
+      const padX = 28, padY = 12, wireW = w - padX * 2, rowSpacing = (h - padY * 2) / 9;
+
+      // Filled copper busbar blocks
+      pCtx.fillStyle = c.copper;
+      for (let i = 0; i < 9; i++) {
+        const y1 = padY + i * rowSpacing, y2 = padY + (i + 1) * rowSpacing;
+        pCtx.beginPath();
+        pCtx.roundRect(i % 2 === 0 ? padX + wireW : padX - 8, y1 - 2, 8, y2 - y1 + 4, 2);
+        pCtx.fill();
+      }
+
+      const activeWire = Math.min(9, Math.floor(jockeyPosCm / 100));
+      for (let i = 0; i < 10; i++) {
+        const y = padY + i * rowSpacing;
+        pCtx.strokeStyle = i < activeWire ? c.accent : c.wire;
+        pCtx.lineWidth = i <= activeWire ? 2.6 : 1.6;
+        pCtx.beginPath(); pCtx.moveTo(padX, y); pCtx.lineTo(padX + wireW, y); pCtx.stroke();
+        pCtx.fillStyle = c.muted; pCtx.font = '700 9px -apple-system, sans-serif'; pCtx.textAlign = 'right';
+        pCtx.fillText(i + 1, padX - 11, y + 3);
+      }
+
+      let frac = (jockeyPosCm % 100) / 100.0;
+      if (jockeyPosCm >= 1000) frac = 1.0;
+      const isReverse = activeWire % 2 === 1;
+      const jy = padY + activeWire * rowSpacing;
+      const jx = isReverse ? padX + (1 - frac) * wireW : padX + frac * wireW;
+      const startX = isReverse ? padX + wireW : padX;
+
+      pCtx.strokeStyle = c.accent; pCtx.lineWidth = 3.2;
+      pCtx.beginPath(); pCtx.moveTo(startX, jy); pCtx.lineTo(jx, jy); pCtx.stroke();
+
+      // Tactile filled Jockey cap
+      pCtx.fillStyle = c.accentFill;
+      pCtx.beginPath(); pCtx.arc(jx, jy, 11, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = c.accent;
+      pCtx.beginPath(); pCtx.arc(jx, jy, 6.5, 0, Math.PI * 2); pCtx.fill();
+      pCtx.strokeStyle = '#FFFFFF'; pCtx.lineWidth = 2; pCtx.stroke();
+    }
+
+    const graphCanvas = document.getElementById('graphCanvas'), gCtx = graphCanvas.getContext('2d');
+    function drawCalibrationGraph() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = graphCanvas.clientWidth, h = graphCanvas.clientHeight;
+      if (!w || !h) return;
+      graphCanvas.width = Math.floor(w * dpr); graphCanvas.height = Math.floor(h * dpr);
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gCtx.clearRect(0, 0, w, h);
+
+      const c = tc();
+      const padL = 44, padR = 16, padT = 14, padB = 28;
+      const pw = Math.max(60, w - padL - padR), ph = Math.max(60, h - padT - padB);
+      const midY = padT + ph / 2;
+
+      gCtx.strokeStyle = c.grid; gCtx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const gx = padL + (i / 5) * pw;
+        gCtx.beginPath(); gCtx.moveTo(gx, padT); gCtx.lineTo(gx, padT + ph); gCtx.stroke();
+      }
+      gCtx.strokeStyle = c.muted; gCtx.setLineDash([4, 4]);
+      gCtx.beginPath(); gCtx.moveTo(padL, midY); gCtx.lineTo(padL + pw, midY); gCtx.stroke();
+      gCtx.setLineDash([]);
+
+      gCtx.strokeStyle = c.wire; gCtx.lineWidth = 1.5;
+      gCtx.beginPath(); gCtx.moveTo(padL, padT); gCtx.lineTo(padL, padT + ph); gCtx.lineTo(padL + pw, padT + ph); gCtx.stroke();
+
+      gCtx.fillStyle = c.muted; gCtx.font = '10px -apple-system, sans-serif'; gCtx.textAlign = 'center';
+      for (let i = 0; i <= 5; i++) gCtx.fillText((i * 0.2).toFixed(1), padL + (i / 5) * pw, padT + ph + 14);
+      gCtx.textAlign = 'right';
+      gCtx.fillText('+0.06', padL - 6, padT + 8);
+      gCtx.fillText('0.00', padL - 6, midY + 3);
+      gCtx.fillText('-0.06', padL - 6, padT + ph);
+
+      if (observations.length === 0) {
+        gCtx.fillStyle = c.muted; gCtx.font = '12px -apple-system, sans-serif'; gCtx.textAlign = 'center';
+        gCtx.fillText('Record readings in Part 2 to plot ΔV vs V', padL + pw / 2, midY - 12);
+        return;
+      }
+
+      const coords = observations.map(pt => ({
+        x: padL + Math.min(1, Math.max(0, pt.v)) * pw,
+        y: midY - (Math.max(-0.06, Math.min(0.06, pt.corr)) / 0.06) * (ph / 2)
+      }));
+
+      // Filled area under calibration curve relative to 0-baseline
+      if (coords.length >= 2) {
+        gCtx.fillStyle = c.accentFill;
+        gCtx.beginPath();
+        gCtx.moveTo(coords[0].x, midY);
+        coords.forEach(pt => gCtx.lineTo(pt.x, pt.y));
+        gCtx.lineTo(coords[coords.length - 1].x, midY);
+        gCtx.closePath();
+        gCtx.fill();
+      }
+
+      gCtx.strokeStyle = c.accent; gCtx.lineWidth = 2.6;
+      gCtx.beginPath();
+      coords.forEach((pt, idx) => idx === 0 ? gCtx.moveTo(pt.x, pt.y) : gCtx.lineTo(pt.x, pt.y));
+      gCtx.stroke();
+
+      coords.forEach(pt => {
+        gCtx.fillStyle = c.accent;
+        gCtx.beginPath(); gCtx.arc(pt.x, pt.y, 4.8, 0, Math.PI * 2); gCtx.fill();
+        gCtx.strokeStyle = '#FFFFFF'; gCtx.lineWidth = 1.8; gCtx.stroke();
+      });
+    }
+
+    function syncAllPills() {
+      movePill('modePill', document.querySelector('.mode-btn.active'));
+      movePill('subtabPill', document.querySelector('.subtab.active'));
+    }
+
+    window.addEventListener('load', () => { initCanvasEvents(); renderSchematic(); updateSimulation(); drawCalibrationGraph(); syncAllPills(); });
+    window.addEventListener('resize', () => { drawPotBoard(); drawCalibrationGraph(); syncAllPills(); });
+  </script>
+</body>
+</html>
