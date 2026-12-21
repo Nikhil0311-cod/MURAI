@@ -69,9 +69,13 @@ git clone https://github.com/Nikhil0311-cod/MURAI.git
 cd MURAI
 ./gradlew testDebugUnitTest assembleDebug
 ```
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. Signed release APKs are available on the [Releases](https://github.com/Nikhil0311-cod/MURAI/releases) page.
 
 ---
+
+## Support & Issue Resolution
+
+- **48-Hour Resolution SLA:** Any reported bug fixes or feature requests submitted via [GitHub Issues](https://github.com/Nikhil0311-cod/MURAI/issues) are triaged and resolved within **48 hours**.
 
 ## Contributing
 

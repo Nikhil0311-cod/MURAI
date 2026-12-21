@@ -20,9 +20,29 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("MURAI_KEYSTORE_PATH")
+                ?: project.findProperty("MURAI_KEYSTORE_PATH")?.toString()
+            if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("MURAI_KEYSTORE_PASSWORD")
+                    ?: project.findProperty("MURAI_KEYSTORE_PASSWORD")?.toString()
+                keyAlias = System.getenv("MURAI_KEY_ALIAS")
+                    ?: project.findProperty("MURAI_KEY_ALIAS")?.toString()
+                keyPassword = System.getenv("MURAI_KEY_PASSWORD")
+                    ?: project.findProperty("MURAI_KEY_PASSWORD")?.toString()
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile != null) {
+                signingConfig = releaseSigning
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

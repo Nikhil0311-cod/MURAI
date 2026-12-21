@@ -12,6 +12,8 @@
 app/build/
 .kotlin/
 log*.txt
+*.jks
+*.keystore
 /captures
 .externalNativeBuild
 .cxx
